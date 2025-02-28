@@ -47,7 +47,7 @@ public class MatchServiceImpl implements MatchService {
 
     @Override
     public void deleteMatch(Long id) {
-        // Check if match exists
+        // Check if match exists then delete, to prevent bugs
         getMatchById(id);
         matchRepository.deleteById(id);
     }

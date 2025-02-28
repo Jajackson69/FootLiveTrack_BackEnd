@@ -31,7 +31,7 @@ class MatchServiceImplTest {
 
     private Match testMatch1, testMatch2, testMatch3, testMatch4, testMatch5;
 
-    // Logger instance for logging
+    // Logger instance in order to write on output
     private static final Logger logger = LoggerFactory.getLogger(MatchServiceImplTest.class);
 
     @BeforeEach
@@ -92,7 +92,7 @@ class MatchServiceImplTest {
 
         List<Match> result = matchService.getAllMatches();
 
-        // Log match details in the desired format
+        //details of the match
         logger.info("Executing getAllMatches test...");
         logger.info("Number of Matches: {}", result.size());
         for (int i = 0; i < result.size(); i++) {
@@ -110,7 +110,7 @@ class MatchServiceImplTest {
 
         Match result = matchService.getMatchById(1L);
 
-        // Log match details
+        //details
         logger.info("Executing getMatchById test...");
         logger.info("Match Details - Home Team: {}, Away Team: {}, Home Score: {}, Away Score: {}", result.getHomeTeam(), result.getAwayTeam(), result.getHomeScore(), result.getAwayScore());
         assertNotNull(result);
@@ -132,7 +132,7 @@ class MatchServiceImplTest {
 
     @Test
     void createMatch_ShouldCreateAndReturnMatch() {
-        // Simulate saving the match
+        // Simulation of saving the match
         Match newMatch = new Match();
         newMatch.setHomeTeam("Tottenham");
         newMatch.setAwayTeam("Everton");
@@ -141,24 +141,24 @@ class MatchServiceImplTest {
         newMatch.setMatchTime(LocalDateTime.now());
         newMatch.setLive(true);
 
-        // Mock the repository save to return the same match that was saved
+        // mock repo, to return the saved match
         when(matchRepository.save(any(Match.class))).thenReturn(newMatch);
 
-        // Call the createMatch method with the new match
+        // create the match with the new match that was created, tottenham vs everton 2, 1
         Match result = matchService.createMatch(newMatch);
 
         // Log match details for the newly created match
         logger.info("Executing createMatch test...");
         logger.info("Match Details - Home Team: {}, Away Team: {}, Home Score: {}, Away Score: {}", result.getHomeTeam(), result.getAwayTeam(), result.getHomeScore(), result.getAwayScore());
 
-        // Verify the result and assert the correct values
+        // verify result match with data
         assertNotNull(result);
         assertEquals("Tottenham", result.getHomeTeam());
         assertEquals("Everton", result.getAwayTeam());
         assertEquals(2, result.getHomeScore());
         assertEquals(1, result.getAwayScore());
 
-        // Verify that save was called once on the matchRepository
+        // verify it was only called once
         verify(matchRepository, times(1)).save(newMatch);
 
         logger.info("Test passed for createMatch.");

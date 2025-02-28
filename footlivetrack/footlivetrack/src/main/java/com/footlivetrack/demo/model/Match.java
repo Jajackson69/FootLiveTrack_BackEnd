@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import java.time.LocalDateTime;
-
+//basic knowledge of lombok
 @Entity
 @Data  // Generates getters, setters, equals(), hashCode(), toString() methods
 @NoArgsConstructor  // Generates a no-args constructor
