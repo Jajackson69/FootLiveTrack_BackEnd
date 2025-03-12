@@ -2,61 +2,59 @@ package com.footlivetrack.demo.controller;
 
 import com.footlivetrack.demo.model.Match;
 import com.footlivetrack.demo.service.MatchService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.NoSuchElementException;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/matches")
-@RequiredArgsConstructor  // Lombok to generate the constructor for final fields
 public class MatchController {
 
     private final MatchService matchService;
 
-    @GetMapping
-    public ResponseEntity<List<Match>> getAllMatches() {
-        return ResponseEntity.ok(matchService.getAllMatches());
+    // Constructor-based dependency injection
+    @Autowired
+    public MatchController(MatchService matchService) {
+        this.matchService = matchService;
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<Match> getMatchById(@PathVariable Long id) {
-        try {
-            return ResponseEntity.ok(matchService.getMatchById(id));
-        } catch (NoSuchElementException e) {
-            return ResponseEntity.notFound().build();
-        }
-    }
-
+    // Create a match
     @PostMapping
-    public ResponseEntity<Match> createMatch(@RequestBody Match match) {
-        return new ResponseEntity<>(matchService.createMatch(match), HttpStatus.CREATED);
+    public Match createMatch(@RequestBody Match match) {
+        matchService.createMatch(match.getHomeTeam(), match.getAwayTeam(), match.getHomeScore(),
+                match.getAwayScore(), match.getMatchTime(), match.isLive());
+        return match;  // Return the match object
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<Match> updateMatch(@PathVariable Long id, @RequestBody Match match) {
-        try {
-            return ResponseEntity.ok(matchService.updateMatch(id, match));
-        } catch (NoSuchElementException e) {
-            return ResponseEntity.notFound().build();
-        }
+
+    // Get all matches
+    @GetMapping
+    public List<Match> getAllMatches() {
+        return matchService.getAllMatches();
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteMatch(@PathVariable Long id) {
-        try {
-            matchService.deleteMatch(id);
-            return ResponseEntity.noContent().build();
-        } catch (NoSuchElementException e) {
-            return ResponseEntity.notFound().build();
-        }
+    // Get match by ID
+    @GetMapping("/{id}")
+    public Optional<Match> getMatchById(@PathVariable long id) {
+        return matchService.getMatchById(id);
     }
 
+    // Get live matches
     @GetMapping("/live")
-    public ResponseEntity<List<Match>> getLiveMatches() {
-        return ResponseEntity.ok(matchService.getLiveMatches());
+    public List<Match> getLiveMatches() {
+        return matchService.getLiveMatches();
     }
+    @DeleteMapping("/{id}")
+    public String deleteMatch(@PathVariable long id) {
+        boolean deleted = matchService.deleteMatch(id);
+        if (deleted) {
+            return "Match deleted successfully.";
+        } else {
+            return "Match not found.";
+        }
+    }
+
 }

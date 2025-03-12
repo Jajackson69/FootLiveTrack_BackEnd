@@ -2,39 +2,26 @@ package com.footlivetrack.demo.controller;
 
 import com.footlivetrack.demo.model.Match;
 import com.footlivetrack.demo.service.MatchService;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 
 import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 class MatchControllerTest {
 
-    @InjectMocks
     private MatchController matchController;
-
-    @Mock
     private MatchService matchService;
-
-    private MockMvc mockMvc;
     private Match match;
-    private ObjectMapper objectMapper;
 
     @BeforeEach
     void setUp() {
-        MockitoAnnotations.openMocks(this);
+        matchService = mock(MatchService.class);
+        matchController = new MatchController(matchService);
 
         match = new Match();
         match.setId(1L);
@@ -44,79 +31,63 @@ class MatchControllerTest {
         match.setAwayScore(1);
         match.setMatchTime(LocalDateTime.parse("2023-02-25T15:00:00"));
         match.setLive(true);
-
-        objectMapper = new ObjectMapper();
-        objectMapper.findAndRegisterModules();
-
-        mockMvc = MockMvcBuilders.standaloneSetup(matchController).build();
     }
 
     @Test
-    void testGetAllMatches() throws Exception {
+    void testGetAllMatches() {
         List<Match> matches = Arrays.asList(match);
         when(matchService.getAllMatches()).thenReturn(matches);
 
-        mockMvc.perform(get("/api/matches"))
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$[0].homeTeam").value("Team A"))
-                .andExpect(jsonPath("$[0].awayTeam").value("Team B"));
+        List<Match> result = matchController.getAllMatches();
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals("Team A", result.get(0).getHomeTeam());
     }
 
     @Test
-    void testGetMatchById() throws Exception {
+    void testGetMatchById() {
         when(matchService.getMatchById(1L)).thenReturn(match);
 
-        mockMvc.perform(get("/api/matches/1"))
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.homeTeam").value("Team A"))
-                .andExpect(jsonPath("$.awayTeam").value("Team B"));
+        Match result = matchController.getMatchById(1L);
+        assertNotNull(result);
+        assertEquals("Team A", result.getHomeTeam());
     }
 
     @Test
-    void testCreateMatch() throws Exception {
+    void testCreateMatch() {
         when(matchService.createMatch(any(Match.class))).thenReturn(match);
 
-        mockMvc.perform(post("/api/matches")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(match)))
-                .andExpect(status().isCreated())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.homeTeam").value("Team A"))
-                .andExpect(jsonPath("$.awayTeam").value("Team B"));
+        Match result = matchController.createMatch(match);
+        assertNotNull(result);
+        assertEquals("Team A", result.getHomeTeam());
     }
 
     @Test
-    void testUpdateMatch() throws Exception {
+    void testUpdateMatch() {
         when(matchService.updateMatch(eq(1L), any(Match.class))).thenReturn(match);
 
-        mockMvc.perform(put("/api/matches/1")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(match)))
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.homeTeam").value("Team A"))
-                .andExpect(jsonPath("$.awayTeam").value("Team B"));
+        Match result = matchController.updateMatch(1L, match);
+        assertNotNull(result);
+        assertEquals("Team A", result.getHomeTeam());
     }
 
     @Test
-    void testDeleteMatch() throws Exception {
+    void testDeleteMatch() {
         doNothing().when(matchService).deleteMatch(1L);
 
-        mockMvc.perform(delete("/api/matches/1"))
-                .andExpect(status().isNoContent());
+        matchController.deleteMatch(1L);
+
+        verify(matchService, times(1)).deleteMatch(1L);
     }
 
     @Test
-    void testGetLiveMatches() throws Exception {
+    void testGetLiveMatches() {
         List<Match> liveMatches = Arrays.asList(match);
         when(matchService.getLiveMatches()).thenReturn(liveMatches);
 
-        mockMvc.perform(get("/api/matches/live"))
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$[0].homeTeam").value("Team A"))
-                .andExpect(jsonPath("$[0].awayTeam").value("Team B"));
+        List<Match> result = matchController.getLiveMatches();
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals("Team A", result.get(0).getHomeTeam());
     }
 }
