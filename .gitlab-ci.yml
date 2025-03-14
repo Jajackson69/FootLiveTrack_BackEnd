@@ -23,10 +23,12 @@ stages:
 build:
   stage: build
   script:
-    - ./gradlew assemble
+    - echo "Checking Java version"
+    - java -version  # Check Java version
+    - ./gradlew assemble  # Build the project
 
 test:
   stage: test
   script:
-    - ./gradlew test
+    - ./gradlew test  # Run tests
 
