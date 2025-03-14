@@ -12,12 +12,10 @@ import java.util.Optional;
 public class MatchService {
     private final MatchRepository matchRepository;
 
-    // Constructor-based dependency injection
     public MatchService(MatchRepository matchRepository) {
         this.matchRepository = matchRepository;
     }
 
-    // Create a match
     public void createMatch(String homeTeam, String awayTeam, int homeScore, int awayScore, LocalDateTime matchTime, boolean isLive) {
         Match match = new Match();
         match.setHomeTeam(homeTeam);
@@ -29,12 +27,11 @@ public class MatchService {
         matchRepository.addMatch(match);
     }
 
-    // Get all matches
+
     public List<Match> getAllMatches() {
         return matchRepository.getAllMatches();
     }
 
-    // Get match by ID
     public Optional<Match> getMatchById(long id) {
         return matchRepository.getMatchById(id);
     }

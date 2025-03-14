@@ -26,7 +26,7 @@ public class MatchController {
     public Match createMatch(@RequestBody Match match) {
         matchService.createMatch(match.getHomeTeam(), match.getAwayTeam(), match.getHomeScore(),
                 match.getAwayScore(), match.getMatchTime(), match.isLive());
-        return match;  // Return the match object
+        return match;
     }
 
 

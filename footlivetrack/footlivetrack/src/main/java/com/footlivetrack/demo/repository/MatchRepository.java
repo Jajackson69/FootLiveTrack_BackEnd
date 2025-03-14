@@ -13,10 +13,9 @@ public class MatchRepository {
     private long currentId = 1;
 
     public void addMatch(Match match) {
-        match.setId(currentId++);  // Automatically set ID
+        match.setId(currentId++);
         matches.add(match);
 
-        // Print the ID of the match after it's added
         System.out.println("Match ID: " + match.getId());
     }
 
@@ -39,12 +38,12 @@ public class MatchRepository {
         return liveMatches;
     }
     public boolean deleteMatch(long id) {
-        Optional<Match> match = getMatchById(id);  // Find the match by ID
+        Optional<Match> match = getMatchById(id);
         if (match.isPresent()) {
-            matches.remove(match.get());  // Remove the match from the list
-            return true;  // Return true if deletion was successful
+            matches.remove(match.get());
+            return true;
         } else {
-            return false;  // Return false if match doesn't exist
+            return false;
         }
     }
 }

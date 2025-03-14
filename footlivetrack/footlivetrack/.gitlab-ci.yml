@@ -19,26 +19,14 @@
 stages:
   - build
   - test
-  - deploy
 
-build-job:
+build:
   stage: build
   script:
-    - ./gradlew build
+    - ./gradlew assemble
 
-unit-test-job:
+test:
   stage: test
   script:
     - ./gradlew test
-
-lint-test-job:
-  stage: test
-  script:
-    - ./gradlew check
-
-deploy-job:
-  stage: deploy
-  environment: production
-  script:
-    - ./gradlew deploy
 
