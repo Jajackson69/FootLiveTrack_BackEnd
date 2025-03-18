@@ -1,60 +1,67 @@
 package com.footlivetrack.demo.service;
 
 import com.footlivetrack.demo.model.Match;
+import com.footlivetrack.demo.repository.MatchRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
-public class MatchServiceImplTest {
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
-    private final List<Match> matches = new ArrayList<>();
+class MatchServiceTest {
 
-    public Match createMatch(String homeTeam, String awayTeam, int homeScore, int awayScore, LocalDateTime matchTime, boolean isLive) {
-        Match match = new Match();
-        match.setId((long) (matches.size() + 1));  // Simple auto increment for testing
-        match.setHomeTeam(homeTeam);
-        match.setAwayTeam(awayTeam);
-        match.setHomeScore(homeScore);
-        match.setAwayScore(awayScore);
-        match.setMatchTime(matchTime);
-        match.setLive(isLive);
-        matches.add(match);
-        return match;
+    @InjectMocks
+    private MatchService matchService;
+
+    @Mock
+    private MatchRepository matchRepository;
+
+    private Match match;
+
+    @BeforeEach
+    void setUp() {
+        match = new Match();
+        match.setId(1L);
+        match.setHomeTeam("Team A");
+        match.setAwayTeam("Team B");
+        match.setHomeScore(2);
+        match.setAwayScore(1);
+        match.setMatchTime(LocalDateTime.now());
+        match.setLive(true);
     }
 
-    public List<Match> getAllMatches() {
-        return matches;
+    @Test
+    void testCreateMatch() {
+        doNothing().when(matchRepository).addMatch(any(Match.class));
+
+        matchService.createMatch("Team A", "Team B", 2, 1, LocalDateTime.now(), true);
+
+        verify(matchRepository, times(1)).addMatch(any(Match.class));
     }
 
-    public Optional<Match> getMatchById(Long id) {
-        return matches.stream().filter(match -> match.getId() == id).findFirst();
+    @Test
+    void testGetMatchById() {
+        when(matchRepository.getMatchById(1L)).thenReturn(Optional.of(match));
+
+        Optional<Match> result = matchService.getMatchById(1L);
+
+        assertTrue(result.isPresent());
+        assertEquals("Team A", result.get().getHomeTeam());
     }
 
-    public List<Match> getLiveMatches() {
-        List<Match> liveMatches = new ArrayList<>();
-        for (Match match : matches) {
-            if (match.isLive()) {
-                liveMatches.add(match);
-            }
-        }
-        return liveMatches;
-    }
+    @Test
+    void testDeleteMatch() {
+        when(matchRepository.getMatchById(1L)).thenReturn(Optional.of(match));
+        doNothing().when(matchRepository).deleteMatch(1L);
 
-    public Match updateMatch(Long id, Match updatedMatch) {
-        Match match = getMatchById(id).orElseThrow(() -> new RuntimeException("Match not found"));
-        match.setHomeTeam(updatedMatch.getHomeTeam());
-        match.setAwayTeam(updatedMatch.getAwayTeam());
-        match.setHomeScore(updatedMatch.getHomeScore());
-        match.setAwayScore(updatedMatch.getAwayScore());
-        match.setMatchTime(updatedMatch.getMatchTime());
-        match.setLive(updatedMatch.isLive());
-        return match;
-    }
+        boolean result = matchService.deleteMatch(1L);
 
-    public void deleteMatch(Long id) {
-        matches.removeIf(match -> match.getId() == id);
-
+        assertTrue(result);
+        verify(matchRepository, times(1)).deleteMatch(1L);
     }
 }
-
