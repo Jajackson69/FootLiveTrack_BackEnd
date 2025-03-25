@@ -3,14 +3,12 @@ package com.footlivetrack.demo.controller;
 import java.util.List;
 import com.footlivetrack.demo.model.Match;
 import com.footlivetrack.demo.service.MatchService;
+import org.mockito.MockitoAnnotations;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-
 import java.time.LocalDateTime;
 import java.util.Optional;
 
@@ -26,10 +24,12 @@ class MatchControllerTest {
     private MatchService matchService;
 
     private Match match;
+    private AutoCloseable mocks;
 
     @BeforeEach
     void setUp() {
-        MockitoAnnotations.openMocks(this);
+        mocks = MockitoAnnotations.openMocks(this);  // Initialize mocks
+        // Set up other test data
         match = new Match();
         match.setId(1L);
         match.setHomeTeam("Team A");
@@ -40,12 +40,28 @@ class MatchControllerTest {
         match.setLive(true);
     }
 
+    @AfterEach
+    void tearDown() throws Exception {
+        if (mocks != null) {
+            mocks.close();  // Close mocks after each test
+        }
+    }
+
     @Test
     void testCreateMatch() {
-        // Call the method to test the controller logic
-        matchController.createMatch(match);
+        // Arrange
+        Match matchToCreate = new Match();
+        matchToCreate.setHomeTeam("Team A");
+        matchToCreate.setAwayTeam("Team B");
+        matchToCreate.setHomeScore(2);
+        matchToCreate.setAwayScore(1);
+        matchToCreate.setMatchTime(LocalDateTime.now());
+        matchToCreate.setLive(true);
 
-        // Verify that the createMatch method in the service is called exactly once
+        // Act
+        matchController.createMatch(matchToCreate);
+
+        // Verify service interaction
         verify(matchService, times(1)).createMatch(
                 anyString(),
                 anyString(),
@@ -54,6 +70,19 @@ class MatchControllerTest {
                 any(),
                 anyBoolean()
         );
+    }
+
+    @Test
+    void testDeleteMatch() {
+        // Arrange
+        when(matchService.deleteMatch(1L)).thenReturn(true);
+
+        // Act
+        String result = matchController.deleteMatch(1L);
+
+        // Assert
+        assertEquals("Match deleted successfully.", result);
+        verify(matchService, times(1)).deleteMatch(1L);
     }
 
 
@@ -76,15 +105,5 @@ class MatchControllerTest {
 
         assertTrue(result.isPresent());
         assertEquals("Team A", result.get().getHomeTeam());
-    }
-
-    @Test
-    void testDeleteMatch() {
-        when(matchService.deleteMatch(1L)).thenReturn(true);
-
-        String result = matchController.deleteMatch(1L);
-
-        assertEquals("Match deleted successfully.", result);
-        verify(matchService, times(1)).deleteMatch(1L);
     }
 }

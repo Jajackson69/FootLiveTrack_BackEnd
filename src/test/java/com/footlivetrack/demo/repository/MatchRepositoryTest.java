@@ -32,11 +32,23 @@ class MatchRepositoryTest {
     void testAddMatch() {
         matchRepository.addMatch(match);
 
+        // Assuming you use in-memory store or similar:
         Optional<Match> result = matchRepository.getMatchById(1L);
 
-        assertTrue(result.isPresent());
-        assertEquals("Team A", result.get().getHomeTeam());
+        assertTrue(result.isPresent(), "Match should be present after adding.");
+        assertEquals("Team A", result.get().getHomeTeam(), "Home team should match.");
     }
+
+    @Test
+    void testDeleteMatch() {
+        matchRepository.addMatch(match);
+        boolean result = matchRepository.deleteMatch(1L);
+
+        assertTrue(result, "Match should be deleted.");
+        Optional<Match> deletedMatch = matchRepository.getMatchById(1L);
+        assertFalse(deletedMatch.isPresent(), "Match should no longer be present.");
+    }
+
 
     @Test
     void testGetMatchById() {
@@ -46,15 +58,5 @@ class MatchRepositoryTest {
 
         assertTrue(result.isPresent());
         assertEquals(1L, result.get().getId());
-    }
-
-    @Test
-    void testDeleteMatch() {
-        matchRepository.addMatch(match);
-        boolean result = matchRepository.deleteMatch(1L);
-
-        assertTrue(result);
-        Optional<Match> deletedMatch = matchRepository.getMatchById(1L);
-        assertFalse(deletedMatch.isPresent());
     }
 }
