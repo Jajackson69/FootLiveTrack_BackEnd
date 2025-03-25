@@ -2,6 +2,15 @@ stages:
   - build
   - test
 
+variables:
+  JAVA_HOME: /opt/java/openjdk
+
+before_script:
+  - export JAVA_HOME=$JAVA_HOME
+  - export PATH=$JAVA_HOME/bin:$PATH
+  - java -version
+  - gradle --version
+
 build:
   stage: build
   tags:
