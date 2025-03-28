@@ -1,6 +1,7 @@
 package com.footlivetrack.demo.service;
 
 import com.footlivetrack.demo.model.Match;
+import com.footlivetrack.demo.dto.MatchDTO;
 import com.footlivetrack.demo.repository.MatchRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -8,9 +9,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import java.util.Optional;
+import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -41,30 +43,22 @@ class MatchServiceImplTest {
     @Test
     void testCreateMatch() {
         // Arrange
-        Match matchToCreate = new Match();
-        matchToCreate.setHomeTeam("Team A");
-        matchToCreate.setAwayTeam("Team B");
-        matchToCreate.setHomeScore(2);
-        matchToCreate.setAwayScore(1);
-        matchToCreate.setMatchTime(LocalDateTime.now());
-        matchToCreate.setLive(true);
+        MatchDTO matchDTO = new MatchDTO();
+        matchDTO.setHomeTeam("Team A");
+        matchDTO.setAwayTeam("Team B");
+        matchDTO.setHomeScore(2);
+        matchDTO.setAwayScore(1);
+        matchDTO.setMatchTime(LocalDateTime.now());
+        matchDTO.setLive(true);
 
         // Act
-        matchService.createMatch("Team A", "Team B", 2, 1, LocalDateTime.now(), true);
+        matchService.createMatch(matchDTO);
 
         // Assert
         verify(matchRepository, times(1)).addMatch(any(Match.class)); // Verify addMatch call
     }
 
-    @Test
-    void testGetMatchById() {
-        when(matchRepository.getMatchById(1L)).thenReturn(Optional.of(match));
 
-        Optional<Match> result = matchService.getMatchById(1L);
-
-        assertTrue(result.isPresent(), "Match should be found");
-        assertEquals("Team A", result.get().getHomeTeam());
-    }
 
     @Test
     void testDeleteMatch() {

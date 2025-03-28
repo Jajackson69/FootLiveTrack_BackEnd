@@ -1,13 +1,13 @@
 package com.footlivetrack.demo.controller;
 
-import com.footlivetrack.demo.model.Match;
+import com.footlivetrack.demo.dto.MatchDTO;
 import com.footlivetrack.demo.service.MatchService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/matches")
@@ -15,46 +15,41 @@ public class MatchController {
 
     private final MatchService matchService;
 
-    // Constructor-based dependency injection
     @Autowired
     public MatchController(MatchService matchService) {
         this.matchService = matchService;
     }
 
-    // Create a match
+    // Create a new match using MatchDTO
     @PostMapping
-    public Match createMatch(@RequestBody Match match) {
-        matchService.createMatch(match.getHomeTeam(), match.getAwayTeam(), match.getHomeScore(),
-                match.getAwayScore(), match.getMatchTime(), match.isLive());
-        return match;
+    public ResponseEntity<MatchDTO> createMatch(@RequestBody MatchDTO matchDTO) {
+        matchService.createMatch(matchDTO);
+        return new ResponseEntity<>(matchDTO, HttpStatus.CREATED);
     }
 
-
-    // Get all matches
+    // Get all matches using MatchDTO
     @GetMapping
-    public List<Match> getAllMatches() {
+    public List<MatchDTO> getAllMatches() {
         return matchService.getAllMatches();
     }
 
-    // Get match by ID
+    // Get a match by ID using MatchDTO
     @GetMapping("/{id}")
-    public Optional<Match> getMatchById(@PathVariable long id) {
-        return matchService.getMatchById(id);
+    public ResponseEntity<MatchDTO> getMatchById(@PathVariable long id) {
+        var match = matchService.getMatchById(id);
+        return match.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    // Get live matches
+    // Get live matches using MatchDTO
     @GetMapping("/live")
-    public List<Match> getLiveMatches() {
+    public List<MatchDTO> getLiveMatches() {
         return matchService.getLiveMatches();
     }
-    @DeleteMapping("/{id}")
-    public String deleteMatch(@PathVariable long id) {
-        boolean deleted = matchService.deleteMatch(id);
-        if (deleted) {
-            return "Match deleted successfully.";
-        } else {
-            return "Match not found.";
-        }
-    }
 
+    // Delete a match by ID
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteMatch(@PathVariable long id) {
+        boolean deleted = matchService.deleteMatch(id);
+        return deleted ? ResponseEntity.ok("Match deleted successfully.") : ResponseEntity.status(HttpStatus.NOT_FOUND).body("Match not found.");
+    }
 }
