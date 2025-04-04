@@ -9,11 +9,14 @@ build:
   script:
     - echo "Checking Java version"
     - java -version
-    - ./gradlew assemble
+    - ls -la
+    - chmod +x ./gradlew
+    - ./gradlew assemble --stacktrace --info
 
 test:
   stage: test
   tags:
     - runneroriginal
   script:
-    - ./gradlew test
+    - chmod +x ./gradlew
+    - ./gradlew test --stacktrace --info
