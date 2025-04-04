@@ -12,12 +12,12 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry config) {
-        config.enableSimpleBroker("/topic"); // Simple broker for messages
-        config.setApplicationDestinationPrefixes("/app"); // Prefix for client messages
+        config.enableSimpleBroker("/topic"); //receive updates
+        config.setApplicationDestinationPrefixes("/app"); //sends update
     }
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        registry.addEndpoint("/matches/socket").withSockJS(); // WebSocket endpoint for clients
+        registry.addEndpoint("/matches/socket").withSockJS();
     }
 }

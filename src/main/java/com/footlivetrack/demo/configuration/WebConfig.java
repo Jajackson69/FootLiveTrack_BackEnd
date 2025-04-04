@@ -10,9 +10,9 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")  // Allows all endpoints
-                .allowedOrigins("http://localhost:3000")  // Frontend URL (React app)
-                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")  // Allowed HTTP methods
-                .allowedHeaders("*")  // Allows all headers
-                .allowCredentials(true);  // Allow credentials (cookies, etc.)
+                .allowedOrigins("http://localhost:3000")  //frontend url
+                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")  //HTTP methods for the moment
+                .allowedHeaders("*")
+                .allowCredentials(true);  // for cookies login etc..
     }
 }

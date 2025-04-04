@@ -1,13 +1,15 @@
 package com.footlivetrack.demo.controller;
 
 import com.footlivetrack.demo.dto.MatchDTO;
+import com.footlivetrack.demo.model.Match;
 import com.footlivetrack.demo.service.MatchService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/matches")
@@ -15,41 +17,56 @@ public class MatchController {
 
     private final MatchService matchService;
 
-    @Autowired
     public MatchController(MatchService matchService) {
         this.matchService = matchService;
     }
 
-    // Create a new match using MatchDTO
+    // Helper method to convert Match to MatchDTO
+    private MatchDTO convertToDTO(Match match) {
+        return MatchDTO.builder()
+                .id(match.getId())
+                .homeTeam(match.getHomeTeam())
+                .awayTeam(match.getAwayTeam())
+                .homeScore(match.getHomeScore())
+                .awayScore(match.getAwayScore())
+                .matchTime(match.getMatchTime())
+                .isLive(match.isLive())
+                .build();
+    }
+
     @PostMapping
-    public ResponseEntity<MatchDTO> createMatch(@RequestBody MatchDTO matchDTO) {
-        matchService.createMatch(matchDTO);
+    public ResponseEntity<MatchDTO> createMatch(@RequestBody Match match) {
+        matchService.createMatch(match);
+        // Convert to DTO for response
+        MatchDTO matchDTO = convertToDTO(match);
         return new ResponseEntity<>(matchDTO, HttpStatus.CREATED);
     }
 
-    // Get all matches using MatchDTO
     @GetMapping
     public List<MatchDTO> getAllMatches() {
-        return matchService.getAllMatches();
+        return matchService.getAllMatches().stream()
+                .map(this::convertToDTO)  // Convert each Match to MatchDTO
+                .collect(Collectors.toList());
     }
 
-    // Get a match by ID using MatchDTO
     @GetMapping("/{id}")
     public ResponseEntity<MatchDTO> getMatchById(@PathVariable long id) {
-        var match = matchService.getMatchById(id);
-        return match.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+        Optional<Match> match = matchService.getMatchById(id);
+        return match.map(m -> ResponseEntity.ok(convertToDTO(m)))
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    // Get live matches using MatchDTO
     @GetMapping("/live")
     public List<MatchDTO> getLiveMatches() {
-        return matchService.getLiveMatches();
+        return matchService.getLiveMatches().stream()
+                .map(this::convertToDTO)  // Convert each Match to MatchDTO
+                .collect(Collectors.toList());
     }
 
-    // Delete a match by ID
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteMatch(@PathVariable long id) {
         boolean deleted = matchService.deleteMatch(id);
-        return deleted ? ResponseEntity.ok("Match deleted successfully.") : ResponseEntity.status(HttpStatus.NOT_FOUND).body("Match not found.");
+        return deleted ? ResponseEntity.ok("Match deleted successfully.")
+                : ResponseEntity.status(HttpStatus.NOT_FOUND).body("Match not found.");
     }
 }

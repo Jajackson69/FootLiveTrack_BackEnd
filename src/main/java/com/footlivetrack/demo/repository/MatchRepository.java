@@ -8,42 +8,34 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public class MatchRepository {
-    private List<Match> matches = new ArrayList<>();
+public class MatchRepository implements IMatchRepository {
+    private final List<Match> matches = new ArrayList<>();
     private long currentId = 1;
 
+    @Override
     public void addMatch(Match match) {
         match.setId(currentId++);
         matches.add(match);
-
-        System.out.println("Match ID: " + match.getId());
     }
 
-
+    @Override
     public List<Match> getAllMatches() {
         return matches;
     }
 
+    @Override
     public Optional<Match> getMatchById(long id) {
         return matches.stream().filter(match -> match.getId() == id).findFirst();
     }
 
+    @Override
     public List<Match> getLiveMatches() {
-        List<Match> liveMatches = new ArrayList<>();
-        for (Match match : matches) {
-            if (match.isLive()) {
-                liveMatches.add(match);
-            }
-        }
-        return liveMatches;
+        return matches.stream().filter(Match::isLive).toList();
     }
+
+    @Override
     public boolean deleteMatch(long id) {
         Optional<Match> match = getMatchById(id);
-        if (match.isPresent()) {
-            matches.remove(match.get());
-            return true;
-        } else {
-            return false;
-        }
+        return match.map(matches::remove).orElse(false);
     }
 }
