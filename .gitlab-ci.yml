@@ -6,7 +6,7 @@ build:
     - echo "Checking Java version"
     - java -version
     - echo "Listing files"
-    - ls -la
+    - Get-ChildItem -Force
     - echo "Making Gradle executable"
     - chmod +x ./gradlew
     - echo "Building..."
