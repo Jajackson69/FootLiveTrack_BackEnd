@@ -6,8 +6,12 @@ build:
     - echo "Checking Java version"
     - java -version
     - echo "Listing files"
-    - ls -la
-    - echo "Making Gradle executable"
-    - chmod +x ./gradlew
+    - Get-ChildItem -Force
     - echo "Building..."
-    - ./gradlew assemble --stacktrace --info
+    - ./gradlew.bat assemble --stacktrace --info
+test:
+  stage: test
+  tags:
+    - runneroriginal
+  script:
+    - ./gradlew.bat test
