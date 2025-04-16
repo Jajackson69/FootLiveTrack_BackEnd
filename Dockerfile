@@ -4,7 +4,7 @@ WORKDIR /app
 COPY . .
 RUN ./gradlew build -x test
 
-# Étape 2: Exécuter l'application
+# test
 FROM openjdk:17-jdk-slim
 WORKDIR /app
 COPY --from=builder /app/build/libs/*.jar app.jar
