@@ -21,7 +21,6 @@ public class MatchController {
         this.matchService = matchService;
     }
 
-    // Helper method to convert Match to MatchDTO
     private MatchDTO convertToDTO(Match match) {
         return MatchDTO.builder()
                 .id(match.getId())
@@ -31,13 +30,17 @@ public class MatchController {
                 .awayScore(match.getAwayScore())
                 .matchTime(match.getMatchTime())
                 .isLive(match.isLive())
+                .imageUrl(match.getImageUrl())
+                .league(match.getLeague())
+                .oddsHome(match.getOddsHome())
+                .oddsDraw(match.getOddsDraw())
+                .oddsAway(match.getOddsAway())
                 .build();
     }
 
     @PostMapping
     public ResponseEntity<MatchDTO> createMatch(@RequestBody Match match) {
         matchService.createMatch(match);
-        // Convert to DTO for response
         MatchDTO matchDTO = convertToDTO(match);
         return new ResponseEntity<>(matchDTO, HttpStatus.CREATED);
     }
@@ -45,7 +48,7 @@ public class MatchController {
     @GetMapping
     public List<MatchDTO> getAllMatches() {
         return matchService.getAllMatches().stream()
-                .map(this::convertToDTO)  // Convert each Match to MatchDTO
+                .map(this::convertToDTO)
                 .collect(Collectors.toList());
     }
 
@@ -59,7 +62,7 @@ public class MatchController {
     @GetMapping("/live")
     public List<MatchDTO> getLiveMatches() {
         return matchService.getLiveMatches().stream()
-                .map(this::convertToDTO)  // Convert each Match to MatchDTO
+                .map(this::convertToDTO)
                 .collect(Collectors.toList());
     }
 
