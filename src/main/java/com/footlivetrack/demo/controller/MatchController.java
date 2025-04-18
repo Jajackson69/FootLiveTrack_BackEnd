@@ -2,7 +2,7 @@ package com.footlivetrack.demo.controller;
 
 import com.footlivetrack.demo.dto.MatchDTO;
 import com.footlivetrack.demo.model.Match;
-import com.footlivetrack.demo.service.MatchService;
+import com.footlivetrack.demo.service.impl.MatchServiceImpl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,10 +15,10 @@ import java.util.stream.Collectors;
 @RequestMapping("/api/matches")
 public class MatchController {
 
-    private final MatchService matchService;
+    private final MatchServiceImpl matchServiceImpl;
 
-    public MatchController(MatchService matchService) {
-        this.matchService = matchService;
+    public MatchController(MatchServiceImpl matchServiceImpl) {
+        this.matchServiceImpl = matchServiceImpl;
     }
 
     private MatchDTO convertToDTO(Match match) {
@@ -40,35 +40,35 @@ public class MatchController {
 
     @PostMapping
     public ResponseEntity<MatchDTO> createMatch(@RequestBody Match match) {
-        matchService.createMatch(match);
+        matchServiceImpl.createMatch(match);
         MatchDTO matchDTO = convertToDTO(match);
         return new ResponseEntity<>(matchDTO, HttpStatus.CREATED);
     }
 
     @GetMapping
     public List<MatchDTO> getAllMatches() {
-        return matchService.getAllMatches().stream()
+        return matchServiceImpl.getAllMatches().stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<MatchDTO> getMatchById(@PathVariable long id) {
-        Optional<Match> match = matchService.getMatchById(id);
+        Optional<Match> match = matchServiceImpl.getMatchById(id);
         return match.map(m -> ResponseEntity.ok(convertToDTO(m)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @GetMapping("/live")
     public List<MatchDTO> getLiveMatches() {
-        return matchService.getLiveMatches().stream()
+        return matchServiceImpl.getLiveMatches().stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteMatch(@PathVariable long id) {
-        boolean deleted = matchService.deleteMatch(id);
+        boolean deleted = matchServiceImpl.deleteMatch(id);
         return deleted ? ResponseEntity.ok("Match deleted successfully.")
                 : ResponseEntity.status(HttpStatus.NOT_FOUND).body("Match not found.");
     }
