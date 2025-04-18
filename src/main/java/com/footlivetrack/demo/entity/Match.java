@@ -1,4 +1,4 @@
-package com.footlivetrack.demo.model;
+package com.footlivetrack.demo.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

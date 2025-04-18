@@ -1,6 +1,6 @@
 package com.footlivetrack.demo.service.interfaces;
 
-import com.footlivetrack.demo.model.Match;
+import com.footlivetrack.demo.entity.Match;
 
 import java.util.List;
 import java.util.Optional;

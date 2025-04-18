@@ -1,6 +1,6 @@
 package com.footlivetrack.demo.repository;
 
-import com.footlivetrack.demo.model.Match;
+import com.footlivetrack.demo.entity.Match;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;

@@ -1,5 +1,6 @@
 package com.footlivetrack.demo.model;
 
+import com.footlivetrack.demo.entity.Match;
 import org.junit.jupiter.api.Test;
 import java.time.LocalDateTime;
 import static org.junit.jupiter.api.Assertions.*;

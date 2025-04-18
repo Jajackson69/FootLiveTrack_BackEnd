@@ -1,7 +1,7 @@
 package com.footlivetrack.demo.controller;
 
 import com.footlivetrack.demo.dto.MatchDTO;
-import com.footlivetrack.demo.model.Match;
+import com.footlivetrack.demo.entity.Match;
 import com.footlivetrack.demo.service.impl.MatchServiceImpl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

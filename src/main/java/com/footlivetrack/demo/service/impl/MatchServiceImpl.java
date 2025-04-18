@@ -1,6 +1,6 @@
 package com.footlivetrack.demo.service.impl;
 
-import com.footlivetrack.demo.model.Match;
+import com.footlivetrack.demo.entity.Match;
 import com.footlivetrack.demo.service.interfaces.MatchService;
 import com.footlivetrack.demo.repository.IMatchRepository;
 import org.springframework.messaging.simp.SimpMessagingTemplate;

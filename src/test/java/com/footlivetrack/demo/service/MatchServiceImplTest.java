@@ -1,6 +1,6 @@
 package com.footlivetrack.demo.service;
 
-import com.footlivetrack.demo.model.Match;
+import com.footlivetrack.demo.entity.Match;
 import com.footlivetrack.demo.repository.IMatchRepository;
 import com.footlivetrack.demo.service.impl.MatchServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
