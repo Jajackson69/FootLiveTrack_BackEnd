@@ -25,7 +25,9 @@ test:
     - docker
   script:
     - echo "Running tests..."
+    - chmod +x gradlew
     - ./gradlew test
+
 
 sonarqube:
   stage: sonar
