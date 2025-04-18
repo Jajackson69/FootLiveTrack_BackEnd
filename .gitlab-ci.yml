@@ -9,7 +9,6 @@ build:
     - docker
   script:
     - echo "Checking Java version"
-    - java -version
     - echo "Listing files"
     - ls -al
     - echo "Setting execute permission on gradlew"
