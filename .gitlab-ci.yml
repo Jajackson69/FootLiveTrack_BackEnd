@@ -6,7 +6,7 @@ stages:
 build:
   stage: build
   tags:
-    - runneroriginal
+    - runner for backend
   script:
     - echo "Checking Java version"
     - java -version
@@ -18,14 +18,14 @@ build:
 test:
   stage: test
   tags:
-    - runneroriginal
+    - runner for backend
   script:
     - ./gradlew.bat test
 
 sonarqube:
   stage: sonar
   tags:
-    - runneroriginal
+    - runner for backend
   script:
     - echo "Running SonarQube analysis..."
     - ./gradlew sonarqube -Dsonar.host.url=$SONAR_HOST_URL -Dsonar.login=$SONAR_TOKEN
