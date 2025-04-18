@@ -11,16 +11,16 @@ build:
     - echo "Checking Java version"
     - java -version
     - echo "Listing files"
-    - Get-ChildItem -Force
+    - ls -alh
     - echo "Building..."
-    - ./gradlew.bat assemble --stacktrace --info
+    - ./gradlew assemble --stacktrace --info
 
 test:
   stage: test
   tags:
     - runner for backend
   script:
-    - ./gradlew.bat test
+    - ./gradlew test
 
 sonarqube:
   stage: sonar
