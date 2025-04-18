@@ -1,41 +1,39 @@
 package com.footlivetrack.demo.repository;
 
-import com.footlivetrack.demo.model.Match;
+import com.footlivetrack.demo.entity.Match;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 @Repository
-public class MatchRepository implements IMatchRepository {
-    private final List<Match> matches = new ArrayList<>();
-    private long currentId = 1;
+public interface MatchRepository extends JpaRepository<Match, Long> {
+    // Méthode personnalisée
+    List<Match> findByIsLiveTrue();
 
-    @Override
-    public void addMatch(Match match) {
-        match.setId(currentId++);
-        matches.add(match);
+    // Méthodes pour garder la compatibilité avec le service
+    default void addMatch(Match match) {
+        save(match);
     }
 
-    @Override
-    public List<Match> getAllMatches() {
-        return matches;
+    default List<Match> getAllMatches() {
+        return findAll();
     }
 
-    @Override
-    public Optional<Match> getMatchById(long id) {
-        return matches.stream().filter(match -> match.getId() == id).findFirst();
+    default Optional<Match> getMatchById(long id) {
+        return findById(id);
     }
 
-    @Override
-    public List<Match> getLiveMatches() {
-        return matches.stream().filter(Match::isLive).toList();
+    default List<Match> getLiveMatches() {
+        return findByIsLiveTrue();
     }
 
-    @Override
-    public boolean deleteMatch(long id) {
-        Optional<Match> match = getMatchById(id);
-        return match.map(matches::remove).orElse(false);
+    default boolean deleteMatch(long id) {
+        if (existsById(id)) {
+            deleteById(id);
+            return true;
+        }
+        return false;
     }
 }

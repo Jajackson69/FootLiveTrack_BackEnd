@@ -20,4 +20,11 @@ public class MatchDTO {
     private int awayScore;
     private LocalDateTime matchTime;
     private boolean isLive;
+
+    private String imageUrl;
+    private String league;
+
+    private double oddsHome;
+    private double oddsDraw;
+    private double oddsAway;
 }

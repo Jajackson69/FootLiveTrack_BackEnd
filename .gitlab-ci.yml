@@ -1,17 +1,41 @@
+image: gradle:8.5-jdk17
+
+stages:
+  - build
+  - test
+  - sonar
+
 build:
   stage: build
   tags:
-    - runneroriginal
+    - docker
   script:
     - echo "Checking Java version"
     - java -version
     - echo "Listing files"
-    - Get-ChildItem -Force
-    - echo "Building..."
-    - ./gradlew.bat assemble --stacktrace --info
+    - ls -al
+    - echo "Setting execute permission on gradlew"
+    - chmod +x gradlew
+    - echo "Building project..."
+    - ./gradlew build -x test
+
 test:
   stage: test
   tags:
-    - runneroriginal
+    - docker
   script:
-    - ./gradlew.bat test
+    - echo "Running tests..."
+    - chmod +x gradlew
+    - ./gradlew test
+
+
+sonarqube:
+  stage: sonar
+  tags:
+    - docker
+  script:
+    - echo "Running SonarQube analysis..."
+    - ./gradlew sonarqube -Dsonar.host.url=$SONAR_HOST_URL -Dsonar.login=$SONAR_TOKEN
+  only:
+    - master
+  allow_failure: true

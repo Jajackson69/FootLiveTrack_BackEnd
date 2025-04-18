@@ -12,7 +12,7 @@ public class MatchDTOTest {
         LocalDateTime matchTime = LocalDateTime.now();
 
         // Act
-        MatchDTO matchDTO = new MatchDTO(1L, "Barcelona", "Real Madrid", 2, 1, matchTime, true);
+        MatchDTO matchDTO = new MatchDTO(1L, "Barcelona", "Real Madrid", 2, 1, LocalDateTime.now(), true, null, "La Liga", 1.5, 3.2, 4.8);
 
         // Assert
         assertEquals(1L, matchDTO.getId());
@@ -94,9 +94,9 @@ public class MatchDTOTest {
     public void testEqualsAndHashCode() {
         // Arrange
         LocalDateTime matchTime = LocalDateTime.now();
-        MatchDTO matchDTO1 = new MatchDTO(1L, "Team A", "Team B", 1, 0, matchTime, true);
-        MatchDTO matchDTO2 = new MatchDTO(1L, "Team A", "Team B", 1, 0, matchTime, true);
-        MatchDTO matchDTO3 = new MatchDTO(2L, "Team C", "Team D", 2, 2, matchTime, false);
+        MatchDTO matchDTO1 = new MatchDTO(1L, "Barcelona", "Real Madrid", 2, 1, matchTime, true, null, "La Liga", 1.5, 3.2, 4.8);
+        MatchDTO matchDTO2 = new MatchDTO(1L, "Lyon", "Manchester United", 2, 2, matchTime, true, null, "Europa League", 1.5, 3.2, 4.8);
+        MatchDTO matchDTO3 = new MatchDTO(2L, "Liverpool", "Manchester City", 3, 2, matchTime.plusDays(1), false, null, "Premier League", 2.1, 3.4, 3.8);
 
         // Assert
         assertEquals(matchDTO1, matchDTO2);
@@ -109,17 +109,11 @@ public class MatchDTOTest {
     public void testToString() {
         // Arrange
         LocalDateTime matchTime = LocalDateTime.now();
-        MatchDTO matchDTO = new MatchDTO(1L, "Team A", "Team B", 1, 0, matchTime, true);
-
-        // Act
-        String toString = matchDTO.toString();
+        MatchDTO matchDTO = new MatchDTO(1L, "Barcelona", "Real Madrid", 2, 1, matchTime, true, null, "La Liga", 1.5, 3.2, 4.8);
 
         // Assert
-        assertTrue(toString.contains("id=1"));
-        assertTrue(toString.contains("homeTeam=Team A"));
-        assertTrue(toString.contains("awayTeam=Team B"));
-        assertTrue(toString.contains("homeScore=1"));
-        assertTrue(toString.contains("awayScore=0"));
-        assertTrue(toString.contains("isLive=true"));
+        String expectedString = "MatchDTO{id=1, homeTeam='Barcelona', awayTeam='Real Madrid', homeScore=2, awayScore=1, matchTime="
+                + matchTime + ", isLive=true, imageUrl=null, league='La Liga', oddsHome=1.5, oddsDraw=3.2, oddsAway=4.8}";
+        assertEquals(expectedString, matchDTO.toString());
     }
 }

@@ -1,4 +1,4 @@
-package com.footlivetrack.demo.model;
+package com.footlivetrack.demo.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -26,4 +26,11 @@ public class Match {
     private int awayScore;
     private LocalDateTime matchTime;
     private boolean isLive;
+
+    private String imageUrl;
+    private String league;
+
+    private double oddsHome;
+    private double oddsDraw;
+    private double oddsAway;
 }

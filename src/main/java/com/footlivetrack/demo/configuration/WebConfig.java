@@ -13,6 +13,6 @@ public class WebConfig implements WebMvcConfigurer {
                 .allowedOrigins("http://localhost:3000")  //frontend url
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")  //HTTP methods for the moment
                 .allowedHeaders("*")
-                .allowCredentials(true);  // for cookies login etc..
+                .allowCredentials(true);  // for cookies login etc...
     }
 }

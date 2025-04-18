@@ -1,8 +1,8 @@
 package com.footlivetrack.demo.controller;
 
 import com.footlivetrack.demo.dto.MatchDTO;
-import com.footlivetrack.demo.model.Match;
-import com.footlivetrack.demo.service.MatchService;
+import com.footlivetrack.demo.entity.Match;
+import com.footlivetrack.demo.service.impl.MatchServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,7 +24,7 @@ import static org.mockito.Mockito.*;
 public class MatchControllerTest {
 
     @Mock
-    private MatchService matchService;
+    private MatchServiceImpl matchServiceImpl;
 
     @InjectMocks
     private MatchController matchController;
@@ -39,19 +39,19 @@ public class MatchControllerTest {
     public void setUp() {
         now = LocalDateTime.now();
 
-        // Create test matches
-        match1 = new Match(1L, "Barcelona", "Real Madrid", 2, 1, now, true);
-        match2 = new Match(2L, "Liverpool", "Manchester United", 0, 0, now.plusDays(1), false);
+        // Create test matches with all required parameters
+        match1 = new Match(1L, "Barcelona", "Real Madrid", 2, 1, now, true, null, "La Liga", 1.5, 3.2, 4.8);
+        match2 = new Match(2L, "Liverpool", "Manchester United", 0, 0, now.plusDays(1), false, null, "Premier League", 2.1, 3.0, 2.7);
 
-        // Create corresponding DTOs
-        matchDTO1 = new MatchDTO(1L, "Barcelona", "Real Madrid", 2, 1, now, true);
-        matchDTO2 = new MatchDTO(2L, "Liverpool", "Manchester United", 0, 0, now.plusDays(1), false);
+        // Create corresponding DTOs (assuming MatchDTO has the same fields as before)
+        matchDTO1 = new MatchDTO(1L, "Barcelona", "Real Madrid", 2, 1, now, true, null, "La Liga", 1.5, 3.2, 4.8);
+        matchDTO2 = new MatchDTO(2L, "Liverpool", "Manchester United", 0, 0, now.plusDays(1), false, null, "Premier League", 2.1, 3.0, 2.7);
     }
 
     @Test
     public void testCreateMatch() {
         // Arrange
-        doNothing().when(matchService).createMatch(match1);
+        doNothing().when(matchServiceImpl).createMatch(match1);
 
         // Act
         ResponseEntity<MatchDTO> response = matchController.createMatch(match1);
@@ -67,14 +67,14 @@ public class MatchControllerTest {
         assertEquals(matchDTO1.getMatchTime(), response.getBody().getMatchTime());
         assertEquals(matchDTO1.isLive(), response.getBody().isLive());
 
-        verify(matchService, times(1)).createMatch(match1);
+        verify(matchServiceImpl, times(1)).createMatch(match1);
     }
 
     @Test
     public void testGetAllMatches() {
         // Arrange
         List<Match> matches = Arrays.asList(match1, match2);
-        when(matchService.getAllMatches()).thenReturn(matches);
+        when(matchServiceImpl.getAllMatches()).thenReturn(matches);
 
         // Act
         List<MatchDTO> result = matchController.getAllMatches();
@@ -86,13 +86,13 @@ public class MatchControllerTest {
         assertEquals(matchDTO2.getId(), result.get(1).getId());
         assertEquals(matchDTO2.getHomeTeam(), result.get(1).getHomeTeam());
 
-        verify(matchService, times(1)).getAllMatches();
+        verify(matchServiceImpl, times(1)).getAllMatches();
     }
 
     @Test
     public void testGetMatchById_ExistingMatch() {
         // Arrange
-        when(matchService.getMatchById(1L)).thenReturn(Optional.of(match1));
+        when(matchServiceImpl.getMatchById(1L)).thenReturn(Optional.of(match1));
 
         // Act
         ResponseEntity<MatchDTO> response = matchController.getMatchById(1L);
@@ -103,13 +103,13 @@ public class MatchControllerTest {
         assertEquals(matchDTO1.getId(), response.getBody().getId());
         assertEquals(matchDTO1.getHomeTeam(), response.getBody().getHomeTeam());
 
-        verify(matchService, times(1)).getMatchById(1L);
+        verify(matchServiceImpl, times(1)).getMatchById(1L);
     }
 
     @Test
     public void testGetMatchById_NonexistentMatch() {
         // Arrange
-        when(matchService.getMatchById(999L)).thenReturn(Optional.empty());
+        when(matchServiceImpl.getMatchById(999L)).thenReturn(Optional.empty());
 
         // Act
         ResponseEntity<MatchDTO> response = matchController.getMatchById(999L);
@@ -118,14 +118,14 @@ public class MatchControllerTest {
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         assertNull(response.getBody());
 
-        verify(matchService, times(1)).getMatchById(999L);
+        verify(matchServiceImpl, times(1)).getMatchById(999L);
     }
 
     @Test
     public void testGetLiveMatches() {
         // Arrange
         List<Match> liveMatches = Arrays.asList(match1);
-        when(matchService.getLiveMatches()).thenReturn(liveMatches);
+        when(matchServiceImpl.getLiveMatches()).thenReturn(liveMatches);
 
         // Act
         List<MatchDTO> result = matchController.getLiveMatches();
@@ -136,13 +136,13 @@ public class MatchControllerTest {
         assertEquals(matchDTO1.getHomeTeam(), result.get(0).getHomeTeam());
         assertTrue(result.get(0).isLive());
 
-        verify(matchService, times(1)).getLiveMatches();
+        verify(matchServiceImpl, times(1)).getLiveMatches();
     }
 
     @Test
     public void testDeleteMatch_ExistingMatch() {
         // Arrange
-        when(matchService.deleteMatch(1L)).thenReturn(true);
+        when(matchServiceImpl.deleteMatch(1L)).thenReturn(true);
 
         // Act
         ResponseEntity<String> response = matchController.deleteMatch(1L);
@@ -151,13 +151,13 @@ public class MatchControllerTest {
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals("Match deleted successfully.", response.getBody());
 
-        verify(matchService, times(1)).deleteMatch(1L);
+        verify(matchServiceImpl, times(1)).deleteMatch(1L);
     }
 
     @Test
     public void testDeleteMatch_NonexistentMatch() {
         // Arrange
-        when(matchService.deleteMatch(999L)).thenReturn(false);
+        when(matchServiceImpl.deleteMatch(999L)).thenReturn(false);
 
         // Act
         ResponseEntity<String> response = matchController.deleteMatch(999L);
@@ -166,13 +166,13 @@ public class MatchControllerTest {
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         assertEquals("Match not found.", response.getBody());
 
-        verify(matchService, times(1)).deleteMatch(999L);
+        verify(matchServiceImpl, times(1)).deleteMatch(999L);
     }
 
     @Test
     public void testConvertToDTO() {
-        // Create a new match to test the conversion
-        Match testMatch = new Match(3L, "PSG", "Lyon", 3, 1, now, true);
+        // Create a new match with all required parameters to test the conversion
+        Match testMatch = new Match(3L, "PSG", "Lyon", 3, 1, now, true, "image.jpg", "Ligue 1", 1.8, 3.4, 4.2);
 
         // Use reflection to access the private method
         java.lang.reflect.Method method;
