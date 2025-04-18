@@ -3,139 +3,129 @@ package com.footlivetrack.demo.repository;
 import com.footlivetrack.demo.entity.Match;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.*;
 
+@SpringBootTest
+@Transactional
 public class MatchRepositoryTest {
 
+    @Autowired
     private MatchRepository matchRepository;
+
     private Match match1;
     private Match match2;
     private Match match3;
 
     @BeforeEach
     public void setUp() {
-        matchRepository = new MatchRepository();
+        // Nettoyer la base de données avant chaque test
+        matchRepository.deleteAll();
 
-        // Create test matches
+        // Créer des matchs de test
         LocalDateTime now = LocalDateTime.now();
-        match1 = new Match(0, "Barcelona", "Real Madrid", 2, 1, now, true);
-        match2 = new Match(0, "Liverpool", "Manchester United", 0, 0, now.plusDays(1), false);
-        match3 = new Match(0, "Bayern Munich", "Borussia Dortmund", 3, 2, now.plusDays(2), true);
+        match1 = new Match(0, "Barcelona", "Real Madrid", 2, 1, now, true, null, null, 0.0, 0.0, 0.0);
+        match2 = new Match(0, "Liverpool", "Manchester United", 0, 0, now.plusDays(1), false, null, null, 0.0, 0.0, 0.0);
+        match3 = new Match(0, "Bayern Munich", "Borussia Dortmund", 3, 2, now.plusDays(2), true, null, null, 0.0, 0.0, 0.0);
 
-        // Add matches to repository
-        matchRepository.addMatch(match1);
-        matchRepository.addMatch(match2);
-        matchRepository.addMatch(match3);
+        // Sauvegarder les matchs
+        match1 = matchRepository.save(match1);
+        match2 = matchRepository.save(match2);
+        match3 = matchRepository.save(match3);
     }
 
     @Test
-    public void testAddMatch() {
+    public void testSaveMatch() {
         // Arrange
         LocalDateTime now = LocalDateTime.now();
-        Match newMatch = new Match(0, "Juventus", "Inter", 1, 1, now, false);
+        Match newMatch = new Match(0, "Juventus", "Inter", 1, 1, now, false, null, null, 0.0, 0.0, 0.0);
 
         // Act
-        matchRepository.addMatch(newMatch);
-        List<Match> matches = matchRepository.getAllMatches();
+        matchRepository.save(newMatch);
+        List<Match> matches = matchRepository.findAll();
 
         // Assert
         assertEquals(4, matches.size());
-        assertTrue(matches.contains(newMatch));
-        assertEquals(4, newMatch.getId()); // Should be assigned ID 4
+        assertTrue(matches.stream().anyMatch(m ->
+                m.getHomeTeam().equals("Juventus") && m.getAwayTeam().equals("Inter")));
     }
 
     @Test
-    public void testGetAllMatches() {
+    public void testFindAll() {
         // Act
-        List<Match> matches = matchRepository.getAllMatches();
+        List<Match> matches = matchRepository.findAll();
 
         // Assert
         assertEquals(3, matches.size());
-        assertTrue(matches.contains(match1));
-        assertTrue(matches.contains(match2));
-        assertTrue(matches.contains(match3));
+        assertTrue(matches.stream().anyMatch(m -> m.getId() == match1.getId()));
+        assertTrue(matches.stream().anyMatch(m -> m.getId() == match2.getId()));
+        assertTrue(matches.stream().anyMatch(m -> m.getId() == match3.getId()));
     }
 
     @Test
-    public void testGetMatchById_ExistingMatch() {
+    public void testFindById_ExistingMatch() {
         // Act
-        Optional<Match> result1 = matchRepository.getMatchById(1);
-        Optional<Match> result2 = matchRepository.getMatchById(2);
-        Optional<Match> result3 = matchRepository.getMatchById(3);
+        Optional<Match> result1 = matchRepository.findById(match1.getId());
+        Optional<Match> result2 = matchRepository.findById(match2.getId());
+        Optional<Match> result3 = matchRepository.findById(match3.getId());
 
         // Assert
         assertTrue(result1.isPresent());
-        assertEquals(match1, result1.get());
+        assertEquals(match1.getId(), result1.get().getId());
 
         assertTrue(result2.isPresent());
-        assertEquals(match2, result2.get());
+        assertEquals(match2.getId(), result2.get().getId());
 
         assertTrue(result3.isPresent());
-        assertEquals(match3, result3.get());
+        assertEquals(match3.getId(), result3.get().getId());
     }
 
     @Test
-    public void testGetMatchById_NonexistentMatch() {
+    public void testFindById_NonexistentMatch() {
         // Act
-        Optional<Match> result = matchRepository.getMatchById(999);
+        Optional<Match> result = matchRepository.findById(999L);
 
         // Assert
         assertFalse(result.isPresent());
     }
 
     @Test
-    public void testGetLiveMatches() {
+    public void testFindByIsLiveTrue() {
         // Act
-        List<Match> liveMatches = matchRepository.getLiveMatches();
+        List<Match> liveMatches = matchRepository.findByIsLiveTrue();
 
         // Assert
         assertEquals(2, liveMatches.size());
-        assertTrue(liveMatches.contains(match1));
-        assertTrue(liveMatches.contains(match3));
-        assertFalse(liveMatches.contains(match2));
+        assertTrue(liveMatches.stream().anyMatch(m -> m.getId() == match1.getId()));
+        assertTrue(liveMatches.stream().anyMatch(m -> m.getId() == match3.getId()));
+        assertFalse(liveMatches.stream().anyMatch(m -> m.getId() == match2.getId()));
     }
 
     @Test
-    public void testDeleteMatch_ExistingMatch() {
+    public void testDeleteById_ExistingMatch() {
         // Act
-        boolean result = matchRepository.deleteMatch(2);
-        List<Match> remainingMatches = matchRepository.getAllMatches();
+        matchRepository.deleteById(match2.getId());
+        List<Match> remainingMatches = matchRepository.findAll();
 
         // Assert
-        assertTrue(result);
         assertEquals(2, remainingMatches.size());
-        assertTrue(remainingMatches.contains(match1));
-        assertTrue(remainingMatches.contains(match3));
-        assertFalse(remainingMatches.contains(match2));
+        assertTrue(remainingMatches.stream().anyMatch(m -> m.getId() == match1.getId()));
+        assertTrue(remainingMatches.stream().anyMatch(m -> m.getId() == match3.getId()));
+        assertFalse(remainingMatches.stream().anyMatch(m -> m.getId() == match2.getId()));
     }
 
     @Test
-    public void testDeleteMatch_NonexistentMatch() {
-        // Act
-        boolean result = matchRepository.deleteMatch(999);
-        List<Match> remainingMatches = matchRepository.getAllMatches();
-
-        // Assert
-        assertFalse(result);
-        assertEquals(3, remainingMatches.size());
-    }
-
-    @Test
-    public void testIdAssignment() {
-        // Arrange
-        LocalDateTime now = LocalDateTime.now();
-        Match match4 = new Match(0, "PSG", "Lyon", 2, 0, now, false);
-        Match match5 = new Match(0, "AC Milan", "Juventus", 1, 2, now, true);
-
-        // Act
-        matchRepository.addMatch(match4);
-        matchRepository.addMatch(match5);
-
-        // Assert
-        assertEquals(4, match4.getId());
-        assertEquals(5, match5.getId());
+    public void testDeleteById_NonexistentMatch() {
+        // Act & Assert
+        assertThrows(Exception.class, () -> {
+            matchRepository.deleteById(999L);
+        });
     }
 }

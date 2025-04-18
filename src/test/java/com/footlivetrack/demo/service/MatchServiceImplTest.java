@@ -1,7 +1,7 @@
 package com.footlivetrack.demo.service;
 
 import com.footlivetrack.demo.entity.Match;
-import com.footlivetrack.demo.repository.IMatchRepository;
+import com.footlivetrack.demo.repository.MatchRepository;
 import com.footlivetrack.demo.service.impl.MatchServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,7 +22,7 @@ import static org.mockito.Mockito.*;
 public class MatchServiceImplTest {
 
     @Mock
-    private IMatchRepository matchRepository;
+    private MatchRepository matchRepository;
 
     @Mock
     private SimpMessagingTemplate messagingTemplate;
@@ -36,9 +36,10 @@ public class MatchServiceImplTest {
         matchServiceImpl = new MatchServiceImpl(matchRepository, messagingTemplate);
 
         LocalDateTime now = LocalDateTime.now();
-        match1 = new Match(1L, "Barcelona", "Real Madrid", 2, 1, now, true);
-        match2 = new Match(2L, "Liverpool", "Manchester United", 0, 0, now.plusDays(1), false);
+        match1 = new Match(1L, "Barcelona", "Real Madrid", 2, 1, now, true, null, "La Liga", 1.5, 3.2, 4.8);
+        match2 = new Match(2L, "Liverpool", "Manchester United", 0, 0, now.plusDays(1), false, null, "Premier League", 2.1, 3.5, 4.2);
     }
+
 
     @Test
     public void testGetAllMatches() {

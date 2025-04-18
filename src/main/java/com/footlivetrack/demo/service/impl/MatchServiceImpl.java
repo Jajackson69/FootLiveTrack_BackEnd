@@ -2,7 +2,7 @@ package com.footlivetrack.demo.service.impl;
 
 import com.footlivetrack.demo.entity.Match;
 import com.footlivetrack.demo.service.interfaces.MatchService;
-import com.footlivetrack.demo.repository.IMatchRepository;
+import com.footlivetrack.demo.repository.MatchRepository;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
@@ -12,10 +12,10 @@ import java.util.Optional;
 @Service
 public class MatchServiceImpl implements MatchService {
 
-    private final IMatchRepository matchRepository;
+    private final MatchRepository matchRepository;
     private final SimpMessagingTemplate messagingTemplate;
 
-    public MatchServiceImpl(IMatchRepository matchRepository, SimpMessagingTemplate messagingTemplate) {
+    public MatchServiceImpl(MatchRepository matchRepository, SimpMessagingTemplate messagingTemplate) {
         this.matchRepository = matchRepository;
         this.messagingTemplate = messagingTemplate;
     }

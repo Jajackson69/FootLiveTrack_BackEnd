@@ -1,0 +1,96 @@
+package com.footlivetrack.demo.controller;
+
+import com.footlivetrack.demo.dto.UserDTO;
+import com.footlivetrack.demo.service.interfaces.AuthenticationService;
+import com.footlivetrack.demo.service.interfaces.MailService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+import org.springframework.http.ResponseEntity;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.*;
+
+public class UserControllerTest {
+
+    @Mock
+    private AuthenticationService authenticationService;
+
+    @Mock
+    private MailService mailService;
+
+    @InjectMocks
+    private UserController userController;
+
+    private UserDTO userDTO;
+
+    @BeforeEach
+    public void setup() {
+        MockitoAnnotations.openMocks(this);
+        userDTO = new UserDTO();
+        userDTO.setFirstName("John");
+        userDTO.setLastName("Doe");
+        userDTO.setEmail("john.doe@example.com");
+        userDTO.setPassword("securePass123");
+    }
+
+    @Test
+    public void testRegisterUser_Success() throws Exception {
+        ResponseEntity<String> response = userController.registerUser(userDTO);
+        assertEquals(200, response.getStatusCodeValue());
+        assertEquals("User registered successfully. Please check your email for verification.", response.getBody());
+        verify(authenticationService, times(1)).registerUser("John", "Doe", "john.doe@example.com", "securePass123");
+    }
+
+    @Test
+    public void testRegisterUser_Failure() throws Exception {
+        doThrow(new IllegalArgumentException("Email is already taken."))
+                .when(authenticationService)
+                .registerUser(anyString(), anyString(), anyString(), anyString());
+
+        ResponseEntity<String> response = userController.registerUser(userDTO);
+        assertEquals(400, response.getStatusCodeValue());
+        assertEquals("Registration failed: Email is already taken.", response.getBody());
+    }
+
+    @Test
+    public void testLoginUser_Success() {
+        when(authenticationService.login("john.doe@example.com", "securePass123")).thenReturn("token");
+
+        ResponseEntity<String> response = userController.loginUser(userDTO);
+        assertEquals(200, response.getStatusCodeValue());
+        assertEquals("User logged in successfully.", response.getBody());
+    }
+
+    @Test
+    public void testLoginUser_Failure() {
+        doThrow(new IllegalArgumentException("Invalid email or password."))
+                .when(authenticationService)
+                .login(anyString(), anyString());
+
+        ResponseEntity<String> response = userController.loginUser(userDTO);
+        assertEquals(400, response.getStatusCodeValue());
+        assertEquals("Login failed: Invalid email or password.", response.getBody());
+    }
+
+    @Test
+    public void testVerifyUser_Success() {
+        ResponseEntity<String> response = userController.verifyUser("valid-token");
+        assertEquals(200, response.getStatusCodeValue());
+        assertEquals("User verified successfully.", response.getBody());
+        verify(authenticationService, times(1)).verifyUser("valid-token");
+    }
+
+    @Test
+    public void testVerifyUser_Failure() {
+        doThrow(new IllegalArgumentException("Invalid verification token."))
+                .when(authenticationService)
+                .verifyUser("invalid-token");
+
+        ResponseEntity<String> response = userController.verifyUser("invalid-token");
+        assertEquals(400, response.getStatusCodeValue());
+        assertEquals("Verification failed: Invalid verification token.", response.getBody());
+    }
+}

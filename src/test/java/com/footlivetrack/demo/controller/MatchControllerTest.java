@@ -39,13 +39,13 @@ public class MatchControllerTest {
     public void setUp() {
         now = LocalDateTime.now();
 
-        // Create test matches
-        match1 = new Match(1L, "Barcelona", "Real Madrid", 2, 1, now, true);
-        match2 = new Match(2L, "Liverpool", "Manchester United", 0, 0, now.plusDays(1), false);
+        // Create test matches with all required parameters
+        match1 = new Match(1L, "Barcelona", "Real Madrid", 2, 1, now, true, null, "La Liga", 1.5, 3.2, 4.8);
+        match2 = new Match(2L, "Liverpool", "Manchester United", 0, 0, now.plusDays(1), false, null, "Premier League", 2.1, 3.0, 2.7);
 
-        // Create corresponding DTOs
-        matchDTO1 = new MatchDTO(1L, "Barcelona", "Real Madrid", 2, 1, now, true);
-        matchDTO2 = new MatchDTO(2L, "Liverpool", "Manchester United", 0, 0, now.plusDays(1), false);
+        // Create corresponding DTOs (assuming MatchDTO has the same fields as before)
+        matchDTO1 = new MatchDTO(1L, "Barcelona", "Real Madrid", 2, 1, now, true, null, "La Liga", 1.5, 3.2, 4.8);
+        matchDTO2 = new MatchDTO(2L, "Liverpool", "Manchester United", 0, 0, now.plusDays(1), false, null, "Premier League", 2.1, 3.0, 2.7);
     }
 
     @Test
@@ -171,8 +171,8 @@ public class MatchControllerTest {
 
     @Test
     public void testConvertToDTO() {
-        // Create a new match to test the conversion
-        Match testMatch = new Match(3L, "PSG", "Lyon", 3, 1, now, true);
+        // Create a new match with all required parameters to test the conversion
+        Match testMatch = new Match(3L, "PSG", "Lyon", 3, 1, now, true, "image.jpg", "Ligue 1", 1.8, 3.4, 4.2);
 
         // Use reflection to access the private method
         java.lang.reflect.Method method;

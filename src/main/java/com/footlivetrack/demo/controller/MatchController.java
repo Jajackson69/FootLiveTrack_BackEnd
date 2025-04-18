@@ -72,4 +72,37 @@ public class MatchController {
         return deleted ? ResponseEntity.ok("Match deleted successfully.")
                 : ResponseEntity.status(HttpStatus.NOT_FOUND).body("Match not found.");
     }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<MatchDTO> updateMatch(@PathVariable long id, @RequestBody Match updatedMatch) {
+        Optional<Match> matchOpt = matchServiceImpl.getMatchById(id);
+        if (matchOpt.isPresent()) {
+            Match match = matchOpt.get();
+            match.setHomeScore(updatedMatch.getHomeScore());
+            match.setAwayScore(updatedMatch.getAwayScore());
+            match.setLive(updatedMatch.isLive());
+            match.setMatchTime(updatedMatch.getMatchTime());
+            match.setOddsHome(updatedMatch.getOddsHome());
+            match.setOddsDraw(updatedMatch.getOddsDraw());
+            match.setOddsAway(updatedMatch.getOddsAway());
+            match.setImageUrl(updatedMatch.getImageUrl());
+            match.setLeague(updatedMatch.getLeague());
+
+            // ici, tu peux envoyer aussi un message WebSocket de mise à jour
+            return ResponseEntity.ok(convertToDTO(match));
+        } else {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+    }
+
+    @GetMapping("/search")
+    public List<MatchDTO> searchMatches(@RequestParam(required = false) String team,
+                                        @RequestParam(required = false) String league) {
+        return matchServiceImpl.getAllMatches().stream()
+                .filter(m -> (team == null || m.getHomeTeam().equalsIgnoreCase(team) || m.getAwayTeam().equalsIgnoreCase(team)) &&
+                        (league == null || m.getLeague().equalsIgnoreCase(league)))
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+
 }
