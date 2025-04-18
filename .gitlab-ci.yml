@@ -12,6 +12,8 @@ build:
     - java -version
     - echo "Listing files"
     - ls -al
+    - echo "Setting execute permission on gradlew"
+    - chmod +x gradlew
     - echo "Building project..."
     - ./gradlew build -x test
 
