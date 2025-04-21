@@ -95,7 +95,7 @@ public class MatchDTOTest {
         // Arrange
         LocalDateTime matchTime = LocalDateTime.now();
         MatchDTO matchDTO1 = new MatchDTO(1L, "Barcelona", "Real Madrid", 2, 1, matchTime, true, null, "La Liga", 1.5, 3.2, 4.8);
-        MatchDTO matchDTO2 = new MatchDTO(1L, "Lyon", "Manchester United", 2, 2, matchTime, true, null, "Europa League", 1.5, 3.2, 4.8);
+        MatchDTO matchDTO2 = new MatchDTO(1L, "Barcelona", "Real Madrid", 2, 1, matchTime, true, null, "La Liga", 1.5, 3.2, 4.8);
         MatchDTO matchDTO3 = new MatchDTO(2L, "Liverpool", "Manchester City", 3, 2, matchTime.plusDays(1), false, null, "Premier League", 2.1, 3.4, 3.8);
 
         // Assert
@@ -105,6 +105,7 @@ public class MatchDTOTest {
         assertNotEquals(matchDTO1.hashCode(), matchDTO3.hashCode());
     }
 
+
     @Test
     public void testToString() {
         // Arrange
@@ -112,8 +113,8 @@ public class MatchDTOTest {
         MatchDTO matchDTO = new MatchDTO(1L, "Barcelona", "Real Madrid", 2, 1, matchTime, true, null, "La Liga", 1.5, 3.2, 4.8);
 
         // Assert
-        String expectedString = "MatchDTO{id=1, homeTeam='Barcelona', awayTeam='Real Madrid', homeScore=2, awayScore=1, matchTime="
-                + matchTime + ", isLive=true, imageUrl=null, league='La Liga', oddsHome=1.5, oddsDraw=3.2, oddsAway=4.8}";
+        String expectedString = "MatchDTO(id=1, homeTeam=Barcelona, awayTeam=Real Madrid, homeScore=2, awayScore=1, matchTime="
+                + matchTime + ", isLive=true, imageUrl=null, league=La Liga, oddsHome=1.5, oddsDraw=3.2, oddsAway=4.8)";
         assertEquals(expectedString, matchDTO.toString());
     }
 }

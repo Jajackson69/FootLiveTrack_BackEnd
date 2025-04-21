@@ -25,7 +25,7 @@ public class User {
     private String email;
     private String password; // Encrypted
 
-    private boolean isVerified;
+    private boolean verified = false;
     private String verificationToken;
     private String resetToken;
 
