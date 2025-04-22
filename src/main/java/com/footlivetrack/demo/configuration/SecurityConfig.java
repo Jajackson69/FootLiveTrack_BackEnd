@@ -36,7 +36,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authz -> authz
-                        .requestMatchers("/users/register", "/users/verify", "/users/login").permitAll()  // allow only these to register,verify and login
+                        .requestMatchers("/users/register", "/users/verify/**", "/users/login").permitAll()  // allow only these to register,verify and login
                         .anyRequest().authenticated()  //secure all other routes
                 );
 

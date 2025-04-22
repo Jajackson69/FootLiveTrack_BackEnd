@@ -9,7 +9,7 @@ import jakarta.persistence.*;
 import java.util.Date;
 
 @Entity
-@Data //getters, setters, equals, hashCode et toString
+@Data //getters, setters, equals, hashCode and toString
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder

@@ -2,6 +2,7 @@ plugins {
 	id 'java'
 	id 'org.springframework.boot' version '3.4.3'
 	id 'io.spring.dependency-management' version '1.1.7'
+	id 'jacoco'
 }
 
 group = 'com.footlivetrack'
@@ -22,6 +23,24 @@ configurations {
 
 repositories {
 	mavenCentral()
+}
+
+jacoco {
+	toolVersion = "0.8.11"
+}
+
+test {
+	useJUnitPlatform()
+	finalizedBy jacocoTestReport // génère le rapport après les tests
+}
+
+jacocoTestReport {
+	dependsOn test // exécute les tests avant de générer le rapport
+	reports {
+		xml.required.set(true)
+		html.required.set(true)
+		csv.required.set(false)
+	}
 }
 
 dependencies {

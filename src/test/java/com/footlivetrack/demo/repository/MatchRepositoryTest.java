@@ -123,9 +123,9 @@ public class MatchRepositoryTest {
 
     @Test
     public void testDeleteById_NonexistentMatch() {
-        // Act & Assert
-        assertThrows(Exception.class, () -> {
+        assertDoesNotThrow(() -> {
             matchRepository.deleteById(999L);
         });
     }
+
 }

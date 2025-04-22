@@ -5,7 +5,6 @@ import com.footlivetrack.demo.dto.TokenResponseDTO;
 import com.footlivetrack.demo.dto.UserDTO;
 import com.footlivetrack.demo.dto.UserResponseDTO;
 import com.footlivetrack.demo.entity.User;
-import com.footlivetrack.demo.service.interfaces.MailService;
 import com.footlivetrack.demo.service.interfaces.AuthenticationService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,12 +17,10 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
 
     private final AuthenticationService authenticationService;
-    private final MailService mailService;
 
     @Autowired
-    public UserController(AuthenticationService authenticationService, MailService mailService) {
+    public UserController(AuthenticationService authenticationService) {
         this.authenticationService = authenticationService;
-        this.mailService = mailService;
     }
 
     // Endpoint to register
@@ -41,18 +38,22 @@ public class UserController {
     // Endpoint for login
     @PostMapping("/login")
     public ResponseEntity<TokenResponseDTO> loginUser(@Valid @RequestBody LoginDTO loginDTO) {
-        System.out.println("Login attempt with email: " + loginDTO.getEmail());  // logs for debugging
+        System.out.println("Login attempt with email: " + loginDTO.getEmail());
 
         try {
             String jwt = authenticationService.login(loginDTO.getEmail(), loginDTO.getPassword());
-            System.out.println("Login successful, JWT Token generated: " + jwt);  // Log successful login
+            System.out.println("Login successful, JWT Token generated: " + jwt);
             return ResponseEntity.ok(new TokenResponseDTO(jwt));
+        } catch (IllegalArgumentException e) {
+            System.out.println("Login failed (Bad credentials): " + e.getMessage());
+            return ResponseEntity.badRequest().body(new TokenResponseDTO("Error: " + e.getMessage()));
         } catch (Exception e) {
-            System.out.println("Login failed: " + e.getMessage());  // Log exception in case of failure
-            e.printStackTrace(); // Affiche la stack trace complète
+            System.out.println("Login failed: " + e.getMessage());
+            e.printStackTrace();
             return ResponseEntity.status(500).body(new TokenResponseDTO("Error: " + e.getMessage()));
         }
     }
+
 
 
 

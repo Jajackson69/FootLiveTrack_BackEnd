@@ -81,10 +81,8 @@ public class UserControllerTest {
         ResponseEntity<TokenResponseDTO> response = userController.loginUser(loginDTO);
 
         assertEquals(400, response.getStatusCodeValue());
-
         assertEquals("Error: Invalid email or password.", response.getBody().getToken());
     }
-
 
     @Test
     public void testVerifyUser_Success() {
