@@ -1,20 +1,19 @@
 package com.footlivetrack.demo.entity;
 
-
-import lombok.Data;
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
-import lombok.Builder;
+import com.footlivetrack.demo.domain.Role;
 import jakarta.persistence.*;
+import lombok.*;
+
 import java.util.Date;
 
 @Entity
-@Data //getters, setters, equals, hashCode and toString
-@AllArgsConstructor
+@Table(name = "users")
+@Getter
+@Setter
 @NoArgsConstructor
+@AllArgsConstructor
 @Builder
-@Table(name = "app_user")
-public class User {
+public class UserEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -23,18 +22,17 @@ public class User {
     private String firstName;
     private String lastName;
     private String email;
-    private String password; // Encrypted
+    private String password;
 
-    private boolean verified = false;
+    private boolean verified;
     private String verificationToken;
     private String resetToken;
 
     private double balance;
 
+    @Temporal(TemporalType.TIMESTAMP)
     private Date registrationDate;
 
     @Enumerated(EnumType.STRING)
-    private Role role; // Admin, Better
-
+    private Role role;
 }
-

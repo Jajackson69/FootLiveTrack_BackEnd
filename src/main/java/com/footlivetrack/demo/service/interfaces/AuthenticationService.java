@@ -1,15 +1,14 @@
 package com.footlivetrack.demo.service.interfaces;
 
-import com.footlivetrack.demo.dto.UserDTO;
-import org.springframework.stereotype.Service;
+import com.footlivetrack.demo.dto.LoginDTO;
+import com.footlivetrack.demo.dto.TokenResponseDTO;
+import com.footlivetrack.demo.dto.UserRequestDTO;
+import com.footlivetrack.demo.dto.UserResponseDTO;
 import jakarta.mail.MessagingException;
 
-@Service
 public interface AuthenticationService {
-
-    void registerUser(String firstName, String lastName, String email, String password) throws MessagingException;
-
+    UserResponseDTO registerUser(UserRequestDTO dto) throws MessagingException;
     void verifyUser(String token);
-
-    String login(String email, String password);
+    TokenResponseDTO login(LoginDTO loginDTO);
 }
+

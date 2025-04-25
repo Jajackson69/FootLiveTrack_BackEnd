@@ -1,6 +1,7 @@
 package com.footlivetrack.demo.entity;
 
-public enum Role {
+
+public enum RoleEntity {
     ADMIN, // Admin role
     BETTER // Better (User) role
 }

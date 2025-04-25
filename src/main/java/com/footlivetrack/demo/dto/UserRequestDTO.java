@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
 
 @Data
-public class UserDTO {
+public class UserRequestDTO {
 
     @NotEmpty(message = "First name is required.")
     @Size(min = 2, message = "First name must be at least 2 characters long.")

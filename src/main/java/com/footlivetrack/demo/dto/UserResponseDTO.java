@@ -1,6 +1,6 @@
 package com.footlivetrack.demo.dto;
 
-import com.footlivetrack.demo.entity.Role;
+import com.footlivetrack.demo.domain.Role;
 import lombok.Data;
 
 @Data

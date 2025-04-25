@@ -1,19 +1,14 @@
 package com.footlivetrack.demo.service.interfaces;
 
-import com.footlivetrack.demo.entity.Match;
-
+import com.footlivetrack.demo.domain.Match;
 import java.util.List;
 import java.util.Optional;
 
 public interface MatchService {
-
+    Match createMatch(Match toCreate);
     List<Match> getAllMatches();
-
-    void createMatch(Match match);
-
-    Optional<Match> getMatchById(long id);
-
+    Optional<Match> getMatchById(Long id);
     List<Match> getLiveMatches();
-
-    boolean deleteMatch(long id);
+    void deleteMatch(Long id);
+    Match updateMatch(Match toUpdate);
 }

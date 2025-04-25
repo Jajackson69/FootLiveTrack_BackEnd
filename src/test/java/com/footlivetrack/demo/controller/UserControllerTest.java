@@ -1,7 +1,7 @@
 package com.footlivetrack.demo.controller;
 
 import com.footlivetrack.demo.dto.LoginDTO;
-import com.footlivetrack.demo.dto.UserDTO;
+import com.footlivetrack.demo.dto.UserRequestDTO;
 import com.footlivetrack.demo.service.interfaces.AuthenticationService;
 import com.footlivetrack.demo.service.interfaces.MailService;
 import com.footlivetrack.demo.dto.TokenResponseDTO;
@@ -26,13 +26,13 @@ public class UserControllerTest {
     @InjectMocks
     private UserController userController;
 
-    private UserDTO userDTO;
+    private UserRequestDTO userDTO;
     private LoginDTO loginDTO;
 
     @BeforeEach
     public void setup() {
         MockitoAnnotations.openMocks(this);
-        userDTO = new UserDTO();
+        userDTO = new UserRequestDTO();
         userDTO.setFirstName("John");
         userDTO.setLastName("Doe");
         userDTO.setEmail("john.doooooe@example.com");

@@ -1,12 +1,18 @@
 package com.footlivetrack.demo.service.impl;
 
-import com.footlivetrack.demo.entity.Role;
-import com.footlivetrack.demo.entity.User;
+import com.footlivetrack.demo.domain.Role;
+import com.footlivetrack.demo.domain.User;
+import com.footlivetrack.demo.dto.LoginDTO;
+import com.footlivetrack.demo.dto.TokenResponseDTO;
+import com.footlivetrack.demo.dto.UserRequestDTO;
+import com.footlivetrack.demo.dto.UserResponseDTO;
+import com.footlivetrack.demo.entity.UserEntity;
 import com.footlivetrack.demo.repository.UserRepository;
 import com.footlivetrack.demo.service.interfaces.AuthenticationService;
 import com.footlivetrack.demo.service.interfaces.MailService;
 import com.footlivetrack.demo.util.JwtUtil;
 import com.footlivetrack.demo.util.TokenUtils;
+import com.footlivetrack.demo.service.mapper.UserMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -18,84 +24,67 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class AuthenticationServiceImpl implements AuthenticationService {
-
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final MailService mailService;
 
-
     @Override
-    public void registerUser(String firstName, String lastName, String email, String password) throws MessagingException {
-        if (userRepository.existsByEmail(email)) {
+    public UserResponseDTO registerUser(UserRequestDTO dto) throws MessagingException {
+        if (userRepository.existsByEmail(dto.getEmail())) {
             throw new IllegalArgumentException("Email is already taken.");
         }
 
-        String verificationToken = TokenUtils.generateVerificationToken();
+        String token = TokenUtils.generateVerificationToken();
 
         User user = User.builder()
-                .firstName(firstName)
-                .lastName(lastName)
-                .email(email)
-                .password(passwordEncoder.encode(password))
+                .firstName(dto.getFirstName())
+                .lastName(dto.getLastName())
+                .email(dto.getEmail())
+                .password(passwordEncoder.encode(dto.getPassword()))
                 .verified(false)
-                .verificationToken(verificationToken)
+                .verificationToken(token)
                 .registrationDate(new Date())
                 .role(Role.BETTER)
                 .balance(0)
                 .build();
 
-        userRepository.save(user);
-        mailService.sendVerificationEmail(user);
-    }
+        UserEntity entity = UserMapper.toEntity(user);
+        userRepository.save(entity);
 
+        mailService.sendVerificationEmail(user);
+
+        return UserMapper.toDTO(user);
+    }
 
     @Override
     public void verifyUser(String token) {
-        Optional<User> userOptional = userRepository.findByVerificationToken(token);
-        if (userOptional.isEmpty()) {
-            throw new IllegalArgumentException("Invalid verification token.");
-        }
+        UserEntity entity = userRepository.findByVerificationToken(token)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid token"));
+        User user    = UserMapper.toDomain(entity);
+        User verified = user.verify();
+        UserEntity updated = UserMapper.toEntity(verified);
+        userRepository.save(updated);
 
-        User user = userOptional.get();
-        user.setVerified(true);
-        user.setVerificationToken(null);
-        userRepository.save(user);
     }
 
     @Override
-    public String login(String email, String password) {
-        System.out.println("Attempting to login with email: " + email);
-        Optional<User> userOptional = userRepository.findByEmail(email);
+    public TokenResponseDTO login(LoginDTO dto) {
+        UserEntity entity = userRepository.findByEmail(dto.getEmail())
+                .orElseThrow(() -> new IllegalArgumentException("Invalid credentials"));
 
-        if (userOptional.isEmpty()) {
-            System.out.println("User not found for email: " + email);
-            throw new IllegalArgumentException("Invalid email or password.");
+        User user = UserMapper.toDomain(entity);
+
+        if (!user.canLogin()) {
+            throw new IllegalArgumentException("User not verified");
+        }
+        if (!passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
+            throw new IllegalArgumentException("Invalid credentials");
         }
 
-        User user = userOptional.get();
-        System.out.println("User found: " + user.getEmail());
-        System.out.println("User verified status: " + user.isVerified());
-
-        if (!passwordEncoder.matches(password, user.getPassword())) {
-            System.out.println("Password mismatch for user: " + user.getEmail());
-            throw new IllegalArgumentException("Invalid email or password.");
-        }
-
-        // needs to be verified before trying to log in
-        if (!user.isVerified()) {
-            System.out.println("User not verified: " + user.getEmail());
-            throw new IllegalArgumentException("User account not verified. Please check your email.");
-        }
-
-        try {
-            String token = jwtUtil.generateToken(user);
-            System.out.println("Generated JWT Token for user: " + user.getEmail());
-            return token;
-        } catch (Exception e) {
-            System.out.println("Error generating token: " + e.getMessage());
-            e.printStackTrace();
-            throw new RuntimeException("Could not generate authentication token", e);
-        }
+        String jwt = jwtUtil.generateToken(entity);
+        return new TokenResponseDTO(jwt);
     }
 }
+
+

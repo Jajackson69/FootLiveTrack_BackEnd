@@ -1,29 +1,21 @@
 package com.footlivetrack.demo.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import java.time.LocalDateTime;
 
 @Data
-@AllArgsConstructor
 @NoArgsConstructor
+@AllArgsConstructor
 @Builder
-public class MatchDTO {
-
-    private long id;
+public class MatchRequestDTO {
     private String homeTeam;
     private String awayTeam;
-    private int homeScore;
-    private int awayScore;
     private LocalDateTime matchTime;
-    private boolean isLive;
-
     private String imageUrl;
     private String league;
-
     private double oddsHome;
     private double oddsDraw;
     private double oddsAway;

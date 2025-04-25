@@ -1,7 +1,7 @@
 package com.footlivetrack.demo.service.impl;
 
 import com.footlivetrack.demo.dto.MailDTO;
-import com.footlivetrack.demo.entity.User;
+import com.footlivetrack.demo.domain.User;
 import com.footlivetrack.demo.service.interfaces.MailService;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;

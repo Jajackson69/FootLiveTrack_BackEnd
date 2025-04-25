@@ -1,6 +1,6 @@
 package com.footlivetrack.demo.service.interfaces;
 
-import com.footlivetrack.demo.entity.User;
+import com.footlivetrack.demo.domain.User;
 import jakarta.mail.MessagingException;
 
 public interface MailService {

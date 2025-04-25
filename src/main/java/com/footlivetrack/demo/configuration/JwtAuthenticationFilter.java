@@ -1,6 +1,6 @@
 package com.footlivetrack.demo.configuration;
 
-import com.footlivetrack.demo.entity.User;
+import com.footlivetrack.demo.entity.UserEntity;
 import com.footlivetrack.demo.repository.UserRepository;
 import com.footlivetrack.demo.util.JwtUtil;
 import io.jsonwebtoken.Claims;
@@ -57,14 +57,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         Claims claims = jwtUtil.getClaims(token);
         String email = claims.getSubject();
 
-        Optional<User> userOptional = userRepository.findByEmail(email);
+        Optional<UserEntity> userOptional = userRepository.findByEmail(email);
 
         if (userOptional.isEmpty() || !userOptional.get().isVerified()) {
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             return;
         }
 
-        User user = userOptional.get();
+        UserEntity user = userOptional.get();
 
         UsernamePasswordAuthenticationToken authentication =
                 new UsernamePasswordAuthenticationToken(user, null, null);

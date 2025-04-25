@@ -1,11 +1,11 @@
 package com.footlivetrack.demo.repository;
 
-import com.footlivetrack.demo.entity.User;
+import com.footlivetrack.demo.entity.UserEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 
-public interface UserRepository extends JpaRepository<User, Long> {
-    Optional<User> findByEmail(String email);
-    Optional<User> findByVerificationToken(String token);
+public interface UserRepository extends JpaRepository<UserEntity, Long> {
+    Optional<UserEntity> findByEmail(String email);
+    Optional<UserEntity> findByVerificationToken(String token);
     boolean existsByEmail(String email);
 }

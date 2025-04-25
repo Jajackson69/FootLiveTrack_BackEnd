@@ -12,7 +12,7 @@ public class MatchDTOTest {
         LocalDateTime matchTime = LocalDateTime.now();
 
         // Act
-        MatchDTO matchDTO = new MatchDTO(1L, "Barcelona", "Real Madrid", 2, 1, LocalDateTime.now(), true, null, "La Liga", 1.5, 3.2, 4.8);
+        MatchResponseDTO matchDTO = new MatchResponseDTO(1L, "Barcelona", "Real Madrid", 2, 1, LocalDateTime.now(), true, null, "La Liga", 1.5, 3.2, 4.8);
 
         // Assert
         assertEquals(1L, matchDTO.getId());
@@ -27,7 +27,7 @@ public class MatchDTOTest {
     @Test
     public void testNoArgsConstructor() {
         // Act
-        MatchDTO matchDTO = new MatchDTO();
+        MatchResponseDTO matchDTO = new MatchResponseDTO();
 
         // Assert
         assertEquals(0L, matchDTO.getId());
@@ -45,7 +45,7 @@ public class MatchDTOTest {
         LocalDateTime matchTime = LocalDateTime.now();
 
         // Act
-        MatchDTO matchDTO = MatchDTO.builder()
+        MatchResponseDTO matchDTO = MatchResponseDTO.builder()
                 .id(3L)
                 .homeTeam("Bayern Munich")
                 .awayTeam("Borussia Dortmund")
@@ -68,7 +68,7 @@ public class MatchDTOTest {
     @Test
     public void testSetters() {
         // Arrange
-        MatchDTO matchDTO = new MatchDTO();
+        MatchResponseDTO matchDTO = new MatchResponseDTO();
         LocalDateTime matchTime = LocalDateTime.now();
 
         // Act
@@ -94,9 +94,9 @@ public class MatchDTOTest {
     public void testEqualsAndHashCode() {
         // Arrange
         LocalDateTime matchTime = LocalDateTime.now();
-        MatchDTO matchDTO1 = new MatchDTO(1L, "Barcelona", "Real Madrid", 2, 1, matchTime, true, null, "La Liga", 1.5, 3.2, 4.8);
-        MatchDTO matchDTO2 = new MatchDTO(1L, "Barcelona", "Real Madrid", 2, 1, matchTime, true, null, "La Liga", 1.5, 3.2, 4.8);
-        MatchDTO matchDTO3 = new MatchDTO(2L, "Liverpool", "Manchester City", 3, 2, matchTime.plusDays(1), false, null, "Premier League", 2.1, 3.4, 3.8);
+        MatchResponseDTO matchDTO1 = new MatchResponseDTO(1L, "Barcelona", "Real Madrid", 2, 1, matchTime, true, null, "La Liga", 1.5, 3.2, 4.8);
+        MatchResponseDTO matchDTO2 = new MatchResponseDTO(1L, "Barcelona", "Real Madrid", 2, 1, matchTime, true, null, "La Liga", 1.5, 3.2, 4.8);
+        MatchResponseDTO matchDTO3 = new MatchResponseDTO(2L, "Liverpool", "Manchester City", 3, 2, matchTime.plusDays(1), false, null, "Premier League", 2.1, 3.4, 3.8);
 
         // Assert
         assertEquals(matchDTO1, matchDTO2);
@@ -110,7 +110,7 @@ public class MatchDTOTest {
     public void testToString() {
         // Arrange
         LocalDateTime matchTime = LocalDateTime.now();
-        MatchDTO matchDTO = new MatchDTO(1L, "Barcelona", "Real Madrid", 2, 1, matchTime, true, null, "La Liga", 1.5, 3.2, 4.8);
+        MatchResponseDTO matchDTO = new MatchResponseDTO(1L, "Barcelona", "Real Madrid", 2, 1, matchTime, true, null, "La Liga", 1.5, 3.2, 4.8);
 
         // Assert
         String expectedString = "MatchDTO(id=1, homeTeam=Barcelona, awayTeam=Real Madrid, homeScore=2, awayScore=1, matchTime="

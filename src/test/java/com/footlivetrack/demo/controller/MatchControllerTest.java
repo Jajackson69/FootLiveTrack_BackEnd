@@ -1,6 +1,6 @@
 package com.footlivetrack.demo.controller;
 
-import com.footlivetrack.demo.dto.MatchDTO;
+import com.footlivetrack.demo.dto.MatchResponseDTO;
 import com.footlivetrack.demo.entity.Match;
 import com.footlivetrack.demo.service.impl.MatchServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,8 +31,8 @@ public class MatchControllerTest {
 
     private Match match1;
     private Match match2;
-    private MatchDTO matchDTO1;
-    private MatchDTO matchDTO2;
+    private MatchResponseDTO matchDTO1;
+    private MatchResponseDTO matchDTO2;
     private LocalDateTime now;
 
     @BeforeEach
@@ -44,8 +44,8 @@ public class MatchControllerTest {
         match2 = new Match(2L, "Liverpool", "Manchester United", 0, 0, now.plusDays(1), false, null, "Premier League", 2.1, 3.0, 2.7);
 
         // Create corresponding DTOs (assuming MatchDTO has the same fields as before)
-        matchDTO1 = new MatchDTO(1L, "Barcelona", "Real Madrid", 2, 1, now, true, null, "La Liga", 1.5, 3.2, 4.8);
-        matchDTO2 = new MatchDTO(2L, "Liverpool", "Manchester United", 0, 0, now.plusDays(1), false, null, "Premier League", 2.1, 3.0, 2.7);
+        matchDTO1 = new MatchResponseDTO(1L, "Barcelona", "Real Madrid", 2, 1, now, true, null, "La Liga", 1.5, 3.2, 4.8);
+        matchDTO2 = new MatchResponseDTO(2L, "Liverpool", "Manchester United", 0, 0, now.plusDays(1), false, null, "Premier League", 2.1, 3.0, 2.7);
     }
 
     @Test
@@ -54,7 +54,7 @@ public class MatchControllerTest {
         doNothing().when(matchServiceImpl).createMatch(match1);
 
         // Act
-        ResponseEntity<MatchDTO> response = matchController.createMatch(match1);
+        ResponseEntity<MatchResponseDTO> response = matchController.createMatch(match1);
 
         // Assert
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
@@ -77,7 +77,7 @@ public class MatchControllerTest {
         when(matchServiceImpl.getAllMatches()).thenReturn(matches);
 
         // Act
-        List<MatchDTO> result = matchController.getAllMatches();
+        List<MatchResponseDTO> result = matchController.getAllMatches();
 
         // Assert
         assertEquals(2, result.size());
@@ -95,7 +95,7 @@ public class MatchControllerTest {
         when(matchServiceImpl.getMatchById(1L)).thenReturn(Optional.of(match1));
 
         // Act
-        ResponseEntity<MatchDTO> response = matchController.getMatchById(1L);
+        ResponseEntity<MatchResponseDTO> response = matchController.getMatchById(1L);
 
         // Assert
         assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -112,7 +112,7 @@ public class MatchControllerTest {
         when(matchServiceImpl.getMatchById(999L)).thenReturn(Optional.empty());
 
         // Act
-        ResponseEntity<MatchDTO> response = matchController.getMatchById(999L);
+        ResponseEntity<MatchResponseDTO> response = matchController.getMatchById(999L);
 
         // Assert
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
@@ -128,7 +128,7 @@ public class MatchControllerTest {
         when(matchServiceImpl.getLiveMatches()).thenReturn(liveMatches);
 
         // Act
-        List<MatchDTO> result = matchController.getLiveMatches();
+        List<MatchResponseDTO> result = matchController.getLiveMatches();
 
         // Assert
         assertEquals(1, result.size());
@@ -176,12 +176,12 @@ public class MatchControllerTest {
 
         // Use reflection to access the private method
         java.lang.reflect.Method method;
-        MatchDTO result = null;
+        MatchResponseDTO result = null;
 
         try {
             method = MatchController.class.getDeclaredMethod("convertToDTO", Match.class);
             method.setAccessible(true);
-            result = (MatchDTO) method.invoke(matchController, testMatch);
+            result = (MatchResponseDTO) method.invoke(matchController, testMatch);
         } catch (Exception e) {
             fail("Exception while testing convertToDTO: " + e.getMessage());
         }
