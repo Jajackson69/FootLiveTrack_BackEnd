@@ -1,105 +1,149 @@
+// src/test/java/com/footlivetrack/demo/controller/UserControllerTest.java
 package com.footlivetrack.demo.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.footlivetrack.demo.domain.User;
+import com.footlivetrack.demo.domain.Role;
 import com.footlivetrack.demo.dto.LoginDTO;
-import com.footlivetrack.demo.dto.UserRequestDTO;
-import com.footlivetrack.demo.service.interfaces.AuthenticationService;
-import com.footlivetrack.demo.service.interfaces.MailService;
 import com.footlivetrack.demo.dto.TokenResponseDTO;
-import org.junit.jupiter.api.BeforeEach;
+import com.footlivetrack.demo.dto.UserRequestDTO;
+import com.footlivetrack.demo.dto.UserResponseDTO;
+import com.footlivetrack.demo.service.interfaces.AuthenticationService;
+import com.footlivetrack.demo.service.mapper.UserMapper;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-import org.springframework.http.ResponseEntity;
+import org.mockito.Mockito;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.http.MediaType;
+import org.springframework.security.core.Authentication;
+import org.springframework.test.web.servlet.MockMvc;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.*;
+import java.util.Date;
 
-public class UserControllerTest {
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-    @Mock
-    private AuthenticationService authenticationService;
+@WebMvcTest(UserController.class)
+class UserControllerTest {
 
-    @Mock
-    private MailService mailService;
+    @Autowired
+    private MockMvc mvc;
+    @Autowired
+    private ObjectMapper mapper;
+    @MockitoBean
+    private AuthenticationService authService;
 
-    @InjectMocks
-    private UserController userController;
+    @Test
+    void register_Success() throws Exception {
+        UserRequestDTO req = new UserRequestDTO();
+        req.setFirstName("John");
+        req.setLastName("Doe");
+        req.setEmail("john@example.com");
+        req.setPassword("password");
 
-    private UserRequestDTO userDTO;
-    private LoginDTO loginDTO;
+        when(authService.registerUser(any())).thenReturn(null);
 
-    @BeforeEach
-    public void setup() {
-        MockitoAnnotations.openMocks(this);
-        userDTO = new UserRequestDTO();
-        userDTO.setFirstName("John");
-        userDTO.setLastName("Doe");
-        userDTO.setEmail("john.doooooe@example.com");
-        userDTO.setPassword("securePass123");
-
-        loginDTO = new LoginDTO();
-        loginDTO.setEmail("john.doooooe@example.com");
-        loginDTO.setPassword("securePass123");
+        mvc.perform(post("/users/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(mapper.writeValueAsString(req)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("User registered successfully")));
     }
 
     @Test
-    public void testRegisterUser_Success() throws Exception {
-        ResponseEntity<String> response = userController.registerUser(userDTO);
-        assertEquals(200, response.getStatusCodeValue());
-        assertEquals("User registered successfully. Please check your email for verification.", response.getBody());
-        verify(authenticationService, times(1)).registerUser("John", "Doe", "john.doooooe@example.com", "securePass123");
+    void register_Failure() throws Exception {
+        UserRequestDTO req = new UserRequestDTO();
+        req.setFirstName("J");
+        req.setLastName("D");
+        req.setEmail("bad");
+        req.setPassword("123");
+
+        mvc.perform(post("/users/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(mapper.writeValueAsString(req)))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
-    public void testRegisterUser_Failure_EmailTaken() throws Exception {
-        doThrow(new IllegalArgumentException("Email is already taken."))
-                .when(authenticationService)
-                .registerUser(anyString(), anyString(), anyString(), anyString());
+    void login_Success() throws Exception {
+        LoginDTO dto = new LoginDTO();
+        dto.setEmail("john@example.com");
+        dto.setPassword("pass");
+        TokenResponseDTO token = new TokenResponseDTO("jwt-token");
 
-        ResponseEntity<String> response = userController.registerUser(userDTO);
-        assertEquals(400, response.getStatusCodeValue());
-        assertEquals("Registration failed: Email is already taken.", response.getBody());
+        when(authService.login(any())).thenReturn(token);
+
+        mvc.perform(post("/users/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(mapper.writeValueAsString(dto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").value("jwt-token"));
     }
 
     @Test
-    public void testLoginUser_Success() {
-        when(authenticationService.login(loginDTO.getEmail(), loginDTO.getPassword())).thenReturn("token");
+    void login_Unauthorized() throws Exception {
+        LoginDTO dto = new LoginDTO();
+        dto.setEmail("john@example.com");
+        dto.setPassword("wrong");
 
-        ResponseEntity<TokenResponseDTO> response = userController.loginUser(loginDTO);
-        assertEquals(200, response.getStatusCodeValue());
-        assertEquals("token", response.getBody().getToken());
-        verify(authenticationService, times(1)).login(loginDTO.getEmail(), loginDTO.getPassword());
+        when(authService.login(any()))
+                .thenThrow(new IllegalArgumentException("Invalid credentials"));
+
+        mvc.perform(post("/users/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(mapper.writeValueAsString(dto)))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.token").value(org.hamcrest.Matchers.containsString("Error:")));
     }
 
     @Test
-    public void testLoginUser_Failure_InvalidCredentials() {
-        doThrow(new IllegalArgumentException("Invalid email or password."))
-                .when(authenticationService)
-                .login(anyString(), anyString());
-
-        ResponseEntity<TokenResponseDTO> response = userController.loginUser(loginDTO);
-
-        assertEquals(400, response.getStatusCodeValue());
-        assertEquals("Error: Invalid email or password.", response.getBody().getToken());
+    void verify_Success() throws Exception {
+        mvc.perform(get("/users/verify/abc123"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("User verified successfully."));
     }
 
     @Test
-    public void testVerifyUser_Success() {
-        ResponseEntity<String> response = userController.verifyUser("valid-token");
-        assertEquals(200, response.getStatusCodeValue());
-        assertEquals("User verified successfully.", response.getBody());
-        verify(authenticationService, times(1)).verifyUser("valid-token");
+    void verify_Failure() throws Exception {
+        doThrow(new IllegalArgumentException("Invalid token"))
+                .when(authService).verifyUser("bad");
+
+        mvc.perform(get("/users/verify/bad"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Verification failed")));
     }
 
     @Test
-    public void testVerifyUser_Failure_InvalidToken() {
-        doThrow(new IllegalArgumentException("Invalid verification token."))
-                .when(authenticationService)
-                .verifyUser("invalid-token");
+    void me_ReturnsUser() throws Exception {
+        UserResponseDTO dto = new UserResponseDTO();
+        dto.setId(5L);
+        dto.setFirstName("John");
+        dto.setLastName("Doe");
+        dto.setEmail("john@e.com");
+        dto.setVerified(true);
 
-        ResponseEntity<String> response = userController.verifyUser("invalid-token");
-        assertEquals(400, response.getStatusCodeValue());
-        assertEquals("Verification failed: Invalid verification token.", response.getBody());
+        // simulate principal
+        Authentication auth = Mockito.mock(Authentication.class);
+        Mockito.when(auth.getPrincipal())
+                .thenReturn(UserMapper.toEntity(
+                        User.builder()
+                                .id(5L)
+                                .firstName("John")
+                                .lastName("Doe")
+                                .email("john@e.com")
+                                .verified(true)
+                                .role(Role.BETTER)
+                                .balance(0)
+                                .registrationDate(new Date())
+                                .build()
+                ));
+
+        mvc.perform(get("/users/me").principal(auth))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(5));
     }
 }

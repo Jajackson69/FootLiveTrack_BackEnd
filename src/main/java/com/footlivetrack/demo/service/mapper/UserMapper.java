@@ -2,6 +2,7 @@ package com.footlivetrack.demo.service.mapper;
 
 import com.footlivetrack.demo.domain.User;
 import com.footlivetrack.demo.dto.UserResponseDTO;
+import com.footlivetrack.demo.dto.UserRequestDTO;
 import com.footlivetrack.demo.entity.UserEntity;
 
 public class UserMapper {
@@ -49,4 +50,19 @@ public class UserMapper {
         dto.setBalance(domain.getBalance());
         return dto;
     }
+
+    public static User toDomain(UserRequestDTO dto) {
+        if (dto == null) return null;
+
+        return User.builder()
+                .firstName(dto.getFirstName())
+                .lastName(dto.getLastName())
+                .email(dto.getEmail())
+                .password(dto.getPassword()) // to be hashed in service
+                .verified(false)
+                .balance(0.0)
+                .role(com.footlivetrack.demo.domain.Role.BETTER)
+                .build();
+    }
+
 }

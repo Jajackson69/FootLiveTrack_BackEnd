@@ -1,5 +1,9 @@
 image: gradle:8.5-jdk17
 
+variables:
+  SONAR_HOST_URL: "http://host.docker.internal:9000"  # Use 'host.docker.internal' if SonarQube is running on host
+  SONAR_TOKEN: "sqp_5372d72613686c706b5a00ec0566b45492f88833"
+
 stages:
   - build
   - test
@@ -10,13 +14,7 @@ build:
   tags:
     - docker
   script:
-    - echo "Checking Java version"
-    - java -version
-    - echo "Listing files"
-    - ls -al
-    - echo "Setting execute permission on gradlew"
     - chmod +x gradlew
-    - echo "Building project..."
     - ./gradlew build -x test
 
 test:
@@ -24,18 +22,16 @@ test:
   tags:
     - docker
   script:
-    - echo "Running tests..."
     - chmod +x gradlew
-    - ./gradlew test
-
+    - ./gradlew test jacocoTestReport
 
 sonarqube:
   stage: sonar
   tags:
     - docker
   script:
-    - echo "Running SonarQube analysis..."
-    - ./gradlew sonarqube -Dsonar.host.url=$SONAR_HOST_URL -Dsonar.login=$SONAR_TOKEN
+    - chmod +x gradlew
+    - ./gradlew sonarqube -Dsonar.host.url=$SONAR_HOST_URL -Dsonar.token=$SONAR_TOKEN
   only:
     - master
   allow_failure: true

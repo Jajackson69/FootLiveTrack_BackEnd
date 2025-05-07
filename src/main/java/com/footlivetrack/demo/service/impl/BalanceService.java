@@ -8,8 +8,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class BalanceService {
 
+    private final UserRepository userRepository;
+
     @Autowired
-    private UserRepository userRepository;
+    public BalanceService(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
 
     public void addFunds(Long userId, double amount) {
         UserEntity user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));

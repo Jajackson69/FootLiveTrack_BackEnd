@@ -68,7 +68,14 @@ dependencies {
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	testImplementation 'org.mockito:mockito-core:4.0.0'
 	testImplementation 'com.h2database:h2'
+	// Test dependencies
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testImplementation 'org.mockito:mockito-core:4.0.0'
+	testImplementation 'com.h2database:h2'
 
+	// Testcontainers for JUnit 5 and PostgreSQL
+	testImplementation 'org.testcontainers:junit-jupiter:1.19.0'
+	testImplementation 'org.testcontainers:postgresql:1.19.0'
 
 	// Messaging
 	implementation 'org.springframework:spring-messaging'

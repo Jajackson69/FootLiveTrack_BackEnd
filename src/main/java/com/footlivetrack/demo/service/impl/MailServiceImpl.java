@@ -13,15 +13,18 @@ import jakarta.mail.internet.MimeMessage;
 @Service
 public class MailServiceImpl implements MailService {
 
-    @Autowired
-    private JavaMailSender mailSender;
+    private final JavaMailSender mailSender;
+
+    public MailServiceImpl(JavaMailSender mailSender) {
+        this.mailSender = mailSender;
+    }
 
     @Override
     public void sendVerificationEmail(User user) throws MessagingException {
         String subject = "Verification of your account";
         String content = "Click on this link to verify your account: http://localhost:8080/users/verify/" + user.getVerificationToken();
 
-        MailDTO mailDTO = new MailDTO( "footlivetrack.app@gmail.com", user.getEmail(), subject, content);
+        MailDTO mailDTO = new MailDTO("footlivetrack.app@gmail.com", user.getEmail(), subject, content);
         sendEmail(mailDTO);
     }
 
@@ -34,5 +37,4 @@ public class MailServiceImpl implements MailService {
         helper.setText(mailDTO.getContent(), true);
         mailSender.send(message);
     }
-
 }

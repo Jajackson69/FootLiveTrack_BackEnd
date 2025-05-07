@@ -52,7 +52,7 @@ public class MatchDTOTest {
                 .homeScore(4)
                 .awayScore(2)
                 .matchTime(matchTime)
-                .isLive(true)
+                .live(true)
                 .build();
 
         // Assert
@@ -113,8 +113,8 @@ public class MatchDTOTest {
         MatchResponseDTO matchDTO = new MatchResponseDTO(1L, "Barcelona", "Real Madrid", 2, 1, matchTime, true, null, "La Liga", 1.5, 3.2, 4.8);
 
         // Assert
-        String expectedString = "MatchDTO(id=1, homeTeam=Barcelona, awayTeam=Real Madrid, homeScore=2, awayScore=1, matchTime="
-                + matchTime + ", isLive=true, imageUrl=null, league=La Liga, oddsHome=1.5, oddsDraw=3.2, oddsAway=4.8)";
+        String expectedString = "MatchResponseDTO(id=1, homeTeam=Barcelona, awayTeam=Real Madrid, homeScore=2, awayScore=1, matchTime="
+                + matchTime + ", live=true, imageUrl=null, league=La Liga, oddsHome=1.5, oddsDraw=3.2, oddsAway=4.8)";
         assertEquals(expectedString, matchDTO.toString());
     }
 }

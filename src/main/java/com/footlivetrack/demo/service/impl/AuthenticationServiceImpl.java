@@ -19,7 +19,6 @@ import org.springframework.stereotype.Service;
 import jakarta.mail.MessagingException;
 
 import java.util.Date;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
