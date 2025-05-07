@@ -35,3 +35,4 @@ sonarqube:
   only:
     - master
   allow_failure: true
+
