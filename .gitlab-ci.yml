@@ -12,7 +12,6 @@ stages:
 build:
   stage: build
   tags:
-    - docker
   script:
     - chmod +x gradlew
     - ./gradlew build -x test
@@ -20,7 +19,6 @@ build:
 test:
   stage: test
   tags:
-    - docker
   script:
     - chmod +x gradlew
     - ./gradlew test jacocoTestReport
@@ -28,7 +26,6 @@ test:
 sonarqube:
   stage: sonar
   tags:
-    - docker
   script:
     - chmod +x gradlew
     - ./gradlew sonarqube -Dsonar.host.url=$SONAR_HOST_URL -Dsonar.token=$SONAR_TOKEN
