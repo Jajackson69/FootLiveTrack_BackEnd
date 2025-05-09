@@ -8,6 +8,7 @@ import com.footlivetrack.demo.entity.UserEntity;
 public class UserMapper {
 
     public static User toDomain(UserEntity entity) {
+        if (entity == null) return null;
         return User.builder()
                 .id(entity.getId())
                 .firstName(entity.getFirstName())
@@ -24,6 +25,7 @@ public class UserMapper {
     }
 
     public static UserEntity toEntity(User domain) {
+        if (domain == null) return null;
         return UserEntity.builder()
                 .id(domain.getId())
                 .firstName(domain.getFirstName())
@@ -40,6 +42,7 @@ public class UserMapper {
     }
 
     public static UserResponseDTO toDTO(User domain) {
+        if (domain == null) return null;
         UserResponseDTO dto = new UserResponseDTO();
         dto.setId(domain.getId());
         dto.setFirstName(domain.getFirstName());
@@ -53,16 +56,24 @@ public class UserMapper {
 
     public static User toDomain(UserRequestDTO dto) {
         if (dto == null) return null;
-
         return User.builder()
                 .firstName(dto.getFirstName())
                 .lastName(dto.getLastName())
                 .email(dto.getEmail())
-                .password(dto.getPassword()) // to be hashed in service
+                .password(dto.getPassword()) // hashed in service
                 .verified(false)
                 .balance(0.0)
                 .role(com.footlivetrack.demo.domain.Role.BETTER)
                 .build();
     }
 
+    public static UserRequestDTO toRequestDTO(User domain) {
+        if (domain == null) return null;
+        UserRequestDTO dto = new UserRequestDTO();
+        dto.setFirstName(domain.getFirstName());
+        dto.setLastName(domain.getLastName());
+        dto.setEmail(domain.getEmail());
+        dto.setPassword(domain.getPassword()); // probably hashed
+        return dto;
+    }
 }

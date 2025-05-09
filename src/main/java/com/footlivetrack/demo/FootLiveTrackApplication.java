@@ -30,13 +30,14 @@ public class FootLiveTrackApplication {
 			mailSender.send(message);
 
 			System.out.println("========================================");
-			System.out.println("Email de test envoyé avec succès!");
+			System.out.println("Test Email Sent!");
 			System.out.println("========================================");
 		} catch (Exception e) {
 			System.out.println("========================================");
-			System.out.println("Erreur lors de l'envoi du mail de test: " + e.getMessage());
+			System.out.println("Error during email trying to be sent " + e.getMessage());
 			e.printStackTrace();
 			System.out.println("========================================");
 		}
 	}
+
 }

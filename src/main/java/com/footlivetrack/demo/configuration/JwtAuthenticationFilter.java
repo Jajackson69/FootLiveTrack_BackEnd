@@ -31,18 +31,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                     FilterChain filterChain)
             throws ServletException, IOException {
 
-        String requestURI = request.getRequestURI();
-
-        // Ignore those
-        if (requestURI.startsWith("/users/register") ||
-                requestURI.startsWith("/users/verify") ||
-                requestURI.startsWith("/users/login")) {
+        String uri = request.getRequestURI();
+        if (uri.startsWith("/users/register")
+                || uri.startsWith("/users/verify")
+                || uri.startsWith("/users/login")) {
             filterChain.doFilter(request, response);
             return;
         }
 
         String header = request.getHeader("Authorization");
-
         if (header == null || !header.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
@@ -57,22 +54,24 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         Claims claims = jwtUtil.getClaims(token);
         String email = claims.getSubject();
 
-        Optional<UserEntity> userOptional = userRepository.findByEmail(email);
-
-        if (userOptional.isEmpty() || !userOptional.get().isVerified()) {
+        Optional<UserEntity> userOpt = userRepository.findByEmail(email);
+        if (userOpt.isEmpty() || !userOpt.get().isVerified()) {
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             return;
         }
 
-        UserEntity user = userOptional.get();
+        UserEntity user = userOpt.get();
+        CustomUserDetails userDetails = new CustomUserDetails(user);
 
-        UsernamePasswordAuthenticationToken authentication =
-                new UsernamePasswordAuthenticationToken(user, null, null);
-        authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-
-        SecurityContextHolder.getContext().setAuthentication(authentication);
+        UsernamePasswordAuthenticationToken auth =
+                new UsernamePasswordAuthenticationToken(
+                        userDetails,
+                        null,
+                        userDetails.getAuthorities()
+                );
+        auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+        SecurityContextHolder.getContext().setAuthentication(auth);
 
         filterChain.doFilter(request, response);
     }
 }
-

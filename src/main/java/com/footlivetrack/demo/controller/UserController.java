@@ -26,7 +26,8 @@ public class UserController {
     @PostMapping("/register")
     public ResponseEntity<String> register(@Valid @RequestBody UserRequestDTO dto) {
         try {
-            authService.registerUser(dto);
+            User domainUser = UserMapper.toDomain(dto);
+            User registered = authService.registerUser(domainUser);
             return ResponseEntity.ok("User registered successfully. Please check your email for verification.");
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Registration failed: " + e.getMessage());
@@ -36,12 +37,13 @@ public class UserController {
     @PostMapping("/login")
     public ResponseEntity<TokenResponseDTO> login(@Valid @RequestBody LoginDTO dto) {
         try {
-            TokenResponseDTO token = authService.login(dto);
-            return ResponseEntity.ok(token);
+            String jwt = authService.login(dto.getEmail(), dto.getPassword());
+            return ResponseEntity.ok(new TokenResponseDTO(jwt));
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(401).body(new TokenResponseDTO("Error: "+e.getMessage()));
+            return ResponseEntity.status(401).body(new TokenResponseDTO("Error: " + e.getMessage()));
         }
     }
+
 
     @GetMapping("/verify/{token}")
     public ResponseEntity<String> verify(@PathVariable String token) {

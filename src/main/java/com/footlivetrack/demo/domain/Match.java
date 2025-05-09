@@ -2,7 +2,6 @@ package com.footlivetrack.demo.domain;
 
 import lombok.Builder;
 import lombok.Getter;
-import lombok.With;
 import java.time.LocalDateTime;
 
 @Getter

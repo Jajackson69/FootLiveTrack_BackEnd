@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 @RestController
 @RequestMapping("/api/matches")
@@ -19,6 +20,7 @@ import java.util.stream.Collectors;
 public class MatchController {
     private final MatchService service;
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<MatchResponseDTO> create(@RequestBody MatchRequestDTO dto) {
         Match domain = MatchMapper.toDomain(dto);
@@ -49,6 +51,7 @@ public class MatchController {
                 .collect(Collectors.toList());
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<MatchResponseDTO> update(
             @PathVariable Long id,
@@ -58,6 +61,7 @@ public class MatchController {
         return ResponseEntity.ok(MatchMapper.toResponseDTO(updated));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         service.deleteMatch(id);

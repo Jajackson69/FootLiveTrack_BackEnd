@@ -2,10 +2,6 @@ package com.footlivetrack.demo.service.impl;
 
 import com.footlivetrack.demo.domain.Role;
 import com.footlivetrack.demo.domain.User;
-import com.footlivetrack.demo.dto.LoginDTO;
-import com.footlivetrack.demo.dto.TokenResponseDTO;
-import com.footlivetrack.demo.dto.UserRequestDTO;
-import com.footlivetrack.demo.dto.UserResponseDTO;
 import com.footlivetrack.demo.entity.UserEntity;
 import com.footlivetrack.demo.repository.UserRepository;
 import com.footlivetrack.demo.service.interfaces.AuthenticationService;
@@ -29,31 +25,23 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private final MailService mailService;
 
     @Override
-    public UserResponseDTO registerUser(UserRequestDTO dto) throws MessagingException {
-        if (userRepository.existsByEmail(dto.getEmail())) {
+    public User registerUser(User user) throws MessagingException {
+        if (userRepository.existsByEmail(user.getEmail())) {
             throw new IllegalArgumentException("Email is already taken.");
         }
 
-        String token = TokenUtils.generateVerificationToken();
-
-        User user = User.builder()
-                .firstName(dto.getFirstName())
-                .lastName(dto.getLastName())
-                .email(dto.getEmail())
-                .password(passwordEncoder.encode(dto.getPassword()))
+        User withToken = user.toBuilder()
+                .password(passwordEncoder.encode(user.getPassword()))
+                .verificationToken(TokenUtils.generateVerificationToken())
                 .verified(false)
-                .verificationToken(token)
                 .registrationDate(new Date())
                 .role(Role.BETTER)
                 .balance(0)
                 .build();
 
-        UserEntity entity = UserMapper.toEntity(user);
-        userRepository.save(entity);
-
-        mailService.sendVerificationEmail(user);
-
-        return UserMapper.toDTO(user);
+        userRepository.save(UserMapper.toEntity(withToken));
+        mailService.sendVerificationEmail(withToken);
+        return withToken;
     }
 
     @Override
@@ -66,10 +54,9 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         userRepository.save(updated);
 
     }
-
     @Override
-    public TokenResponseDTO login(LoginDTO dto) {
-        UserEntity entity = userRepository.findByEmail(dto.getEmail())
+    public String login(String email, String password) {
+        UserEntity entity = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid credentials"));
 
         User user = UserMapper.toDomain(entity);
@@ -77,12 +64,11 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         if (!user.canLogin()) {
             throw new IllegalArgumentException("User not verified");
         }
-        if (!passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
+        if (!passwordEncoder.matches(password, user.getPassword())) {
             throw new IllegalArgumentException("Invalid credentials");
         }
 
-        String jwt = jwtUtil.generateToken(entity);
-        return new TokenResponseDTO(jwt);
+        return jwtUtil.generateToken(entity);
     }
 }
 
