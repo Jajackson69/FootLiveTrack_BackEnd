@@ -1,6 +1,8 @@
 package com.footlivetrack.demo.configuration;
 
+import com.footlivetrack.demo.domain.User;
 import com.footlivetrack.demo.entity.UserEntity;
+import com.footlivetrack.demo.service.mapper.UserMapper;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -22,33 +24,24 @@ public class CustomUserDetails implements UserDetails {
     }
 
     @Override
-    public String getPassword() {
-        return userEntity.getPassword();
-    }
+    public String getPassword() { return userEntity.getPassword(); }
 
     @Override
-    public String getUsername() {
-        return userEntity.getEmail();
-    }
+    public String getUsername() { return userEntity.getEmail(); }
 
     @Override
-    public boolean isAccountNonExpired() {
-        return true;  // no expiry logic
-    }
+    public boolean isAccountNonExpired() { return true; }
 
     @Override
-    public boolean isAccountNonLocked() {
-        return true;  // no lock logic
-    }
+    public boolean isAccountNonLocked() { return true; }
 
     @Override
-    public boolean isCredentialsNonExpired() {
-        return true;  // credentials never expire
-    }
+    public boolean isCredentialsNonExpired() { return true; }
 
     @Override
-    public boolean isEnabled() {
-        // only “enabled” if the user has verified their email
-        return userEntity.isVerified();
+    public boolean isEnabled() { return userEntity.isVerified(); }
+
+    public User toDomain() {
+        return UserMapper.toDomain(userEntity);
     }
 }

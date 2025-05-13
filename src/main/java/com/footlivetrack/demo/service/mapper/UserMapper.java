@@ -41,7 +41,7 @@ public class UserMapper {
                 .build();
     }
 
-    public static UserResponseDTO toDTO(User domain) {
+    public static UserResponseDTO toResponseDTO(User domain) {
         if (domain == null) return null;
         UserResponseDTO dto = new UserResponseDTO();
         dto.setId(domain.getId());
@@ -60,7 +60,7 @@ public class UserMapper {
                 .firstName(dto.getFirstName())
                 .lastName(dto.getLastName())
                 .email(dto.getEmail())
-                .password(dto.getPassword()) // hashed in service
+                .password(dto.getPassword())
                 .verified(false)
                 .balance(0.0)
                 .role(com.footlivetrack.demo.domain.Role.BETTER)
@@ -73,7 +73,7 @@ public class UserMapper {
         dto.setFirstName(domain.getFirstName());
         dto.setLastName(domain.getLastName());
         dto.setEmail(domain.getEmail());
-        dto.setPassword(domain.getPassword()); // probably hashed
+        dto.setPassword(domain.getPassword());
         return dto;
     }
 }

@@ -1,4 +1,4 @@
-package com.footlivetrack.demo.repository;
+package com.footlivetrack.demo.repository.interfaces;
 
 import com.footlivetrack.demo.entity.UserEntity;
 import org.springframework.data.jpa.repository.JpaRepository;

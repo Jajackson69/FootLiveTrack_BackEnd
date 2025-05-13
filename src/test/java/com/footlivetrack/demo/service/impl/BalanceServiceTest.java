@@ -1,7 +1,7 @@
 package com.footlivetrack.demo.service.impl;
 
 import com.footlivetrack.demo.entity.UserEntity;
-import com.footlivetrack.demo.repository.UserRepository;
+import com.footlivetrack.demo.repository.interfaces.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

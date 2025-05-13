@@ -3,7 +3,7 @@ package com.footlivetrack.demo.service.impl;
 import com.footlivetrack.demo.dto.LoginDTO;
 import com.footlivetrack.demo.dto.UserRequestDTO;
 import com.footlivetrack.demo.entity.UserEntity;
-import com.footlivetrack.demo.repository.UserRepository;
+import com.footlivetrack.demo.repository.interfaces.UserRepository;
 import com.footlivetrack.demo.service.interfaces.MailService;
 import com.footlivetrack.demo.util.JwtUtil;
 import org.junit.jupiter.api.BeforeEach;
@@ -12,7 +12,7 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import jakarta.mail.MessagingException;
-import java.util.Date;
+
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;

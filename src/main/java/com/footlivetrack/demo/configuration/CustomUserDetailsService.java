@@ -1,7 +1,7 @@
 package com.footlivetrack.demo.configuration;
 
 import com.footlivetrack.demo.entity.UserEntity;
-import com.footlivetrack.demo.repository.UserRepository;
+import com.footlivetrack.demo.repository.interfaces.UserRepository;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;

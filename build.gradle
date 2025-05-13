@@ -33,11 +33,11 @@ jacoco {
 
 test {
 	useJUnitPlatform()
-	finalizedBy jacocoTestReport // génère le rapport après les tests
+	finalizedBy jacocoTestReport
 }
 
 jacocoTestReport {
-	dependsOn test // exécute les tests avant de générer le rapport
+	dependsOn test
 	reports {
 		xml.required.set(true)
 		html.required.set(true)

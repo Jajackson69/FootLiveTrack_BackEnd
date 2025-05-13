@@ -1,6 +1,7 @@
 package com.footlivetrack.demo.repository;
 
 import com.footlivetrack.demo.entity.MatchEntity;
+import com.footlivetrack.demo.repository.interfaces.MatchRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;

@@ -28,7 +28,30 @@ public class User {
                 .verificationToken(null)
                 .build();
     }
+
     public boolean canLogin() {
         return verified;
     }
+
+    public User addFunds(double amount) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+        return this.toBuilder()
+                .balance(this.balance + amount)
+                .build();
+    }
+
+    public User withdraw(double amount) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+        if (amount > this.balance) {
+            throw new IllegalArgumentException("Insufficient funds");
+        }
+        return this.toBuilder()
+                .balance(this.balance - amount)
+                .build();
+    }
 }
+
