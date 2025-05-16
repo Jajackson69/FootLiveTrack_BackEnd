@@ -1,7 +1,7 @@
 package com.footlivetrack.demo.repository;
 
 import com.footlivetrack.demo.entity.UserEntity;
-import com.footlivetrack.demo.domain.Role;
+import com.footlivetrack.demo.entity.RoleEntity;
 import com.footlivetrack.demo.repository.interfaces.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,8 +25,7 @@ class UserRepositoryTest {
     @Test
     void findByEmail_and_existsByEmail() {
         UserEntity u = UserEntity.builder()
-                .firstName("X")
-                .lastName("Y")
+                .names(java.util.Arrays.asList("X", "Y"))
                 .email("x@y.com")
                 .password("pwd")
                 .verified(false)
@@ -34,7 +33,7 @@ class UserRepositoryTest {
                 .resetToken(null)
                 .balance(0)
                 .registrationDate(new Date())
-                .role(Role.BETTER)
+                .role(RoleEntity.BETTER)
                 .build();
         em.persist(u); //entity manager here is used to persist the data
         em.flush();
@@ -42,7 +41,7 @@ class UserRepositoryTest {
 
         Optional<UserEntity> found = userRepository.findByEmail("x@y.com");
         assertThat(found).isPresent();
-        assertThat(found.get().getFirstName()).isEqualTo("X");
+        assertThat(found.get().getNames().get(0)).isEqualTo("X");
         assertThat(userRepository.existsByEmail("x@y.com")).isTrue();
     }
 
@@ -50,13 +49,15 @@ class UserRepositoryTest {
     @Test
     void findByVerificationToken() {
         UserEntity u = UserEntity.builder()
-                .firstName("A").lastName("B").email("a@b.com")
-                .password("pwd").verified(false)
+                .names(java.util.Arrays.asList("A", "B"))
+                .email("a@b.com")
+                .password("pwd")
+                .verified(false)
                 .verificationToken("ver123")
                 .resetToken("r")
                 .balance(0)
                 .registrationDate(new Date())
-                .role(Role.BETTER)
+                .role(RoleEntity.BETTER)
                 .build();
         em.persist(u);
         em.flush();

@@ -13,7 +13,7 @@ import java.util.Date;
 @Component
 public class JwtUtil {
 
-    private final Key jwtSecret = Keys.secretKeyFor(SignatureAlgorithm.HS512);  // Generate secure 512-bit key, the one previously used was 80 so not long enough
+    private final Key jwtSecret = Keys.secretKeyFor(SignatureAlgorithm.HS512);  // Generate secure 512-bit key
     private final long jwtExpirationMs = 86400000; // 1 day
 
     public String generateToken(User user) {

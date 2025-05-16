@@ -21,9 +21,12 @@ public class MatchServiceImpl implements MatchService {
 
     @Override
     public Match createMatch(Match toCreate) {
-        matchPersistenceRepository.save(toCreate);
-        messaging.convertAndSend("/topic/matches", toCreate);
-        return toCreate;
+        // Save the match and get the persisted entity with ID
+        Match savedMatch = matchPersistenceRepository.save(toCreate);
+        // Send notification about the new match
+        messaging.convertAndSend("/topic/matches", savedMatch);
+        // Return the saved match with ID
+        return savedMatch;
     }
 
     @Override
@@ -49,8 +52,11 @@ public class MatchServiceImpl implements MatchService {
 
     @Override
     public Match updateMatch(Match toUpdate) {
-        matchPersistenceRepository.save(toUpdate);
-        messaging.convertAndSend("/topic/matches", toUpdate);
-        return toUpdate;
+        // Save the match and get the persisted entity with ID
+        Match savedMatch = matchPersistenceRepository.save(toUpdate);
+        // Send notification about the updated match
+        messaging.convertAndSend("/topic/matches", savedMatch);
+        // Return the saved match with ID
+        return savedMatch;
     }
 }

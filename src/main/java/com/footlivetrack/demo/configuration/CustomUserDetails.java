@@ -1,26 +1,31 @@
 package com.footlivetrack.demo.configuration;
 
+import com.footlivetrack.demo.domain.Role;
 import com.footlivetrack.demo.domain.User;
 import com.footlivetrack.demo.entity.UserEntity;
 import com.footlivetrack.demo.service.mapper.UserMapper;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
 import java.util.List;
 
+@RequiredArgsConstructor
 public class CustomUserDetails implements UserDetails {
 
     private final UserEntity userEntity;
-
+    private final RoleToAuthorityConverter roleConverter;
+    
     public CustomUserDetails(UserEntity userEntity) {
         this.userEntity = userEntity;
+        this.roleConverter = new RoleToAuthorityConverter();
     }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority("ROLE_" + userEntity.getRole().name()));
+        Role role = Role.valueOf(userEntity.getRole().name());
+        return List.of(roleConverter.convert(role));
     }
 
     @Override

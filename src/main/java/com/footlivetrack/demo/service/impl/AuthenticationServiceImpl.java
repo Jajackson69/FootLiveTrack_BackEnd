@@ -2,11 +2,13 @@ package com.footlivetrack.demo.service.impl;
 
 import com.footlivetrack.demo.domain.Role;
 import com.footlivetrack.demo.domain.User;
+import com.footlivetrack.demo.exception.ValidationException;
 import com.footlivetrack.demo.repository.interfaces.UserPersistenceRepository;
 import com.footlivetrack.demo.service.interfaces.AuthenticationService;
 import com.footlivetrack.demo.service.interfaces.MailService;
 import com.footlivetrack.demo.util.JwtUtil;
 import com.footlivetrack.demo.util.TokenUtils;
+import com.footlivetrack.demo.validation.UserValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -21,13 +23,13 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private final BCryptPasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final MailService mailService;
+    private final UserValidator userValidator;
 
     @Override
     public User registerUser(User user) throws MessagingException {
-        if (userPersistenceRepository.existsByEmail(user.getEmail())) {
-            throw new IllegalArgumentException("Email is already taken.");
-        }
-
+        // Validate the user data
+        userValidator.validateNewUser(user);
+        
         User withToken = user.toBuilder()
                 .password(passwordEncoder.encode(user.getPassword()))
                 .verificationToken(TokenUtils.generateVerificationToken())
@@ -44,8 +46,12 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
     @Override
     public void verifyUser(String token) {
+        if (token == null || token.trim().isEmpty()) {
+            throw new ValidationException("Verification token is required");
+        }
+        
         User user = userPersistenceRepository.findByVerificationToken(token)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid token"));
+                .orElseThrow(() -> new ValidationException("Invalid or expired verification token"));
 
         User verified = user.verify();
         userPersistenceRepository.save(verified);
@@ -53,15 +59,27 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
     @Override
     public String login(String email, String password) {
+        // Validate inputs
+        if (email == null || email.trim().isEmpty()) {
+            throw new ValidationException("Email is required");
+        }
+        
+        if (password == null || password.trim().isEmpty()) {
+            throw new ValidationException("Password is required");
+        }
+        
+        // Find user by email
         User user = userPersistenceRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid credentials"));
+                .orElseThrow(() -> new ValidationException("Invalid email or password"));
 
+        // Check if user is verified
         if (!user.canLogin()) {
-            throw new IllegalArgumentException("User not verified");
+            throw new ValidationException("Account not verified. Please check your email for verification link");
         }
 
+        // Validate password
         if (!passwordEncoder.matches(password, user.getPassword())) {
-            throw new IllegalArgumentException("Invalid credentials");
+            throw new ValidationException("Invalid email or password");
         }
 
         return jwtUtil.generateToken(user);

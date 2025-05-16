@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface MatchPersistenceRepository {
-    void save(Match match);
+    Match save(Match match);
     List<Match> findAll();
     Optional<Match> findById(Long id);
     List<Match> findByLiveTrue();

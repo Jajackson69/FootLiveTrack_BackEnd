@@ -18,9 +18,13 @@ public class MatchPersistenceRepositoryImpl implements MatchPersistenceRepositor
     private final MatchRepository matchRepository;
 
     @Override
-    public void save(Match match) {
-        MatchEntity entity = MatchEntityMapper.toEntity(match);  // Convert domain to entity
-        matchRepository.save(entity);  // Save entity to DB
+    public Match save(Match match) {
+        // Convert domain to entity
+        MatchEntity entity = MatchEntityMapper.toEntity(match);
+        // Save entity to DB and get the saved entity with ID
+        MatchEntity savedEntity = matchRepository.save(entity);
+        // Convert back to domain object with ID
+        return MatchEntityMapper.toDomain(savedEntity);
     }
 
     @Override

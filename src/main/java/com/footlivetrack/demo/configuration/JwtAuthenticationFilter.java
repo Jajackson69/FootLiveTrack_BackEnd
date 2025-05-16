@@ -24,6 +24,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
     private final UserRepository userRepository;
+    private final RoleToAuthorityConverter roleConverter;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -53,6 +54,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         Claims claims = jwtUtil.getClaims(token);
         String email = claims.getSubject();
+        String roleString = (String) claims.get("role");
+        
+        // Log for debugging purposes only
+        System.out.println("JWT Token role: " + roleString);
 
         Optional<UserEntity> userOpt = userRepository.findByEmail(email);
         if (userOpt.isEmpty() || !userOpt.get().isVerified()) {
@@ -61,7 +66,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         UserEntity user = userOpt.get();
-        CustomUserDetails userDetails = new CustomUserDetails(user);
+        
+        CustomUserDetails userDetails = new CustomUserDetails(user, roleConverter);
 
         UsernamePasswordAuthenticationToken auth =
                 new UsernamePasswordAuthenticationToken(
