@@ -60,7 +60,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         System.out.println("JWT Token role: " + roleString);
 
         Optional<UserEntity> userOpt = userRepository.findByEmail(email);
-        if (userOpt.isEmpty() || !userOpt.get().isVerified()) {
+        if (userOpt.isEmpty() || userOpt.get().getVerified() == null || !userOpt.get().getVerified()) {
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             return;
         }

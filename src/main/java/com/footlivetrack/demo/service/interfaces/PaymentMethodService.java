@@ -9,4 +9,7 @@ public interface PaymentMethodService {
     List<PaymentMethod> findByUserId(Long userId);
     Optional<PaymentMethod> findById(Long id);
     boolean userExists(Long userId);
+    PaymentMethod update(Long id, PaymentMethod paymentMethod);
+    void deleteById(Long id);
+
 }

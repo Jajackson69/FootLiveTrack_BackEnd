@@ -11,7 +11,9 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.security.web.SecurityFilterChain;
+import java.util.List;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
@@ -43,15 +45,39 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(csrf -> csrf.disable())
-                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+            .cors(cors -> cors.configurationSource(request -> {
+                var corsConfig = new CorsConfiguration();
+                corsConfig.setAllowedOrigins(List.of("http://localhost:3000"));
+                corsConfig.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+                corsConfig.setAllowedHeaders(List.of("*"));
+                corsConfig.setAllowCredentials(true);
+                return corsConfig;
+            }))
+            .csrf(csrf -> csrf.disable())
+            .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 
         http.authenticationProvider(authenticationProvider());
 
         http.authorizeHttpRequests(auth -> auth
+            .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+            .requestMatchers("/users/register", "/users/verify/**", "/users/login").permitAll()
+            .requestMatchers(HttpMethod.GET, "/api/matches/**").permitAll()
+            .requestMatchers("/api/football/**").permitAll()
+            .requestMatchers("/users/me").authenticated()
+            .requestMatchers("/users/profile").authenticated()
+            .requestMatchers(HttpMethod.POST, "/api/matches/**").hasRole("ADMIN")
+            .requestMatchers(HttpMethod.PUT, "/api/matches/**").hasRole("ADMIN")
+            .requestMatchers(HttpMethod.DELETE, "/api/matches/**").hasRole("ADMIN")
+            .anyRequest().authenticated()
+                // Allow request options
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/users/register", "/users/verify/**", "/users/login").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/matches/**").permitAll()
-                //only admins can create update and delete matches
+                .requestMatchers("/api/football/**").permitAll()
+                // Allow access to user profile
+                .requestMatchers("/users/me").authenticated()
+                .requestMatchers("/users/profile").authenticated()
+                // Only admins
                 .requestMatchers(HttpMethod.POST, "/api/matches/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/matches/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/matches/**").hasRole("ADMIN")

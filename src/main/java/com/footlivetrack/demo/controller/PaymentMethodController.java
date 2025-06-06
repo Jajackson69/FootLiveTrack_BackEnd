@@ -29,48 +29,53 @@ public class PaymentMethodController {
     public ResponseEntity<?> create(@RequestBody PaymentMethodRequestDTO requestDTO) {
         try {
             PaymentMethod paymentMethod = PaymentMethodMapper.toDomain(requestDTO);
-            
+
             // Validate payment method data
             paymentMethodValidator.validatePaymentMethod(paymentMethod);
-            
+
             paymentMethodService.save(paymentMethod);
-            return ResponseEntity.ok().build();
+            return ResponseEntity.status(HttpStatus.CREATED).build();
         } catch (ValidationException ex) {
             return ResponseEntity.badRequest()
-                .body(new ErrorResponse(HttpStatus.BAD_REQUEST.value(), ex.getMessage()));
+                    .body(new ErrorResponse(HttpStatus.BAD_REQUEST.value(), ex.getMessage()));
         } catch (Exception ex) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(new ErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR.value(), "Failed to create payment method: " + ex.getMessage()));
+                    .body(new ErrorResponse(
+                            HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                            "Failed to create payment method: " + ex.getMessage()));
         }
     }
-
 
     @GetMapping("/user/{userId}")
     public ResponseEntity<?> getByUserId(@PathVariable Long userId) {
         try {
             // This will throw ResourceNotFoundException if user doesn't exist
             List<PaymentMethod> methods = paymentMethodService.findByUserId(userId);
-            
+
             // Check if the user has any payment methods
             if (methods.isEmpty()) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ErrorResponse(HttpStatus.NOT_FOUND.value(), "User with ID " + userId + " has no payment methods"));
+                        .body(new ErrorResponse(
+                                HttpStatus.NOT_FOUND.value(),
+                                "User with ID " + userId + " has no payment methods"));
             }
-            
+
             // Convert to response DTOs
             List<PaymentMethodResponseDTO> response = methods.stream()
                     .map(PaymentMethodMapper::toResponseDTO)
                     .collect(Collectors.toList());
-                    
+
             return ResponseEntity.ok(response);
         } catch (ResourceNotFoundException ex) {
             // User not found
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(new ErrorResponse(HttpStatus.NOT_FOUND.value(), ex.getMessage()));
+                    .body(new ErrorResponse(HttpStatus.NOT_FOUND.value(), ex.getMessage()));
         } catch (Exception ex) {
             // Other unexpected errors
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(new ErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR.value(), "Failed to retrieve payment methods: " + ex.getMessage()));
+                    .body(new ErrorResponse(
+                            HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                            "Failed to retrieve payment methods: " + ex.getMessage()));
         }
     }
 
@@ -83,10 +88,55 @@ public class PaymentMethodController {
                     .orElseThrow(() -> new ResourceNotFoundException("Payment method", "id", id));
         } catch (ResourceNotFoundException ex) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(new ErrorResponse(HttpStatus.NOT_FOUND.value(), ex.getMessage()));
+                    .body(new ErrorResponse(HttpStatus.NOT_FOUND.value(), ex.getMessage()));
         } catch (Exception ex) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(new ErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR.value(), "Failed to retrieve payment method: " + ex.getMessage()));
+                    .body(new ErrorResponse(
+                            HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                            "Failed to retrieve payment method: " + ex.getMessage()));
+        }
+    }
+
+    // === NOUVEAU : Update ===
+    @PutMapping("/{id}")
+    public ResponseEntity<?> update(
+            @PathVariable Long id,
+            @RequestBody PaymentMethodRequestDTO requestDTO) {
+        try {
+            PaymentMethod toUpdate = PaymentMethodMapper.toDomain(requestDTO);
+            paymentMethodValidator.validatePaymentMethod(toUpdate);
+
+            PaymentMethod updated = paymentMethodService.update(id, toUpdate);
+            PaymentMethodResponseDTO responseDTO = PaymentMethodMapper.toResponseDTO(updated);
+            return ResponseEntity.ok(responseDTO);
+        } catch (ResourceNotFoundException ex) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ErrorResponse(HttpStatus.NOT_FOUND.value(), ex.getMessage()));
+        } catch (ValidationException ex) {
+            return ResponseEntity.badRequest()
+                    .body(new ErrorResponse(HttpStatus.BAD_REQUEST.value(), ex.getMessage()));
+        } catch (Exception ex) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ErrorResponse(
+                            HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                            "Failed to update payment method: " + ex.getMessage()));
+        }
+    }
+
+    // === NOUVEAU : Delete ===
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> delete(@PathVariable Long id) {
+        try {
+            paymentMethodService.deleteById(id);
+            return ResponseEntity.noContent().build(); // HTTP 204
+        } catch (ResourceNotFoundException ex) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ErrorResponse(HttpStatus.NOT_FOUND.value(), ex.getMessage()));
+        } catch (Exception ex) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ErrorResponse(
+                            HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                            "Failed to delete payment method: " + ex.getMessage()));
         }
     }
 }

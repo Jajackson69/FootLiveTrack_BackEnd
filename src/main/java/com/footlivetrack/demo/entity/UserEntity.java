@@ -5,6 +5,7 @@ import lombok.*;
 
 import java.time.LocalDate;
 import java.util.Date;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -21,11 +22,11 @@ public class UserEntity {
     private Long id;
 
     // Basic information
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "user_names", joinColumns = @JoinColumn(name = "user_id"))
     @Column(name = "name")
-    private List<String> names; // Multiple names with a limit of 5 names
-    
+    private List<String> names = new ArrayList<>(); // Multiple names with a limit of 5 names
+
     private String email;
     private String password;
     
@@ -56,7 +57,7 @@ public class UserEntity {
     private String zipCode;
     
     @Column(name = "address_verified")
-    private boolean addressVerified;
+    private Boolean addressVerified;
     
     // Identity document
     @Column(name = "identity_document_type")
@@ -70,7 +71,7 @@ public class UserEntity {
     private String identityDocumentImagePath;
     
     // Account status
-    private boolean verified;
+    private Boolean verified;
     private String verificationToken;
     private String resetToken;
     

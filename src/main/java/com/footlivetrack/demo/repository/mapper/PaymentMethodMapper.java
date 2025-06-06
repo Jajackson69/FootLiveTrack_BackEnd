@@ -5,9 +5,9 @@ import com.footlivetrack.demo.entity.PaymentMethodEntity;
 
 public class PaymentMethodMapper {
 
-    // Convert PaymentMethod to PaymentMethodEntity
     public static PaymentMethodEntity toEntity(PaymentMethod paymentMethod) {
         return PaymentMethodEntity.builder()
+                .id(paymentMethod.getId())
                 .userId(paymentMethod.getUserId())
                 .cardNumber(paymentMethod.getCardNumber())
                 .cardholderName(paymentMethod.getCardholderName())
@@ -17,7 +17,6 @@ public class PaymentMethodMapper {
                 .build();
     }
 
-    // Convert PaymentMethodEntity to PaymentMethod
     public static PaymentMethod toDomain(PaymentMethodEntity entity) {
         return new PaymentMethod(
                 entity.getId(),

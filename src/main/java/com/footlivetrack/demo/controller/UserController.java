@@ -6,6 +6,8 @@ import com.footlivetrack.demo.dto.LoginDTO;
 import com.footlivetrack.demo.dto.TokenResponseDTO;
 import com.footlivetrack.demo.dto.UserRequestDTO;
 import com.footlivetrack.demo.dto.UserResponseDTO;
+import com.footlivetrack.demo.dto.UserProfileDto;
+import com.footlivetrack.demo.service.mapper.UserProfileMapper;
 import com.footlivetrack.demo.exception.ErrorResponse;
 import com.footlivetrack.demo.exception.FileStorageException;
 import com.footlivetrack.demo.exception.ValidationException;
@@ -27,6 +29,7 @@ public class UserController {
 
     private final AuthenticationService authService;
     private final FileService fileService;
+    private final UserProfileMapper userProfileMapper;
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@Valid @RequestBody UserRequestDTO dto) {
@@ -117,16 +120,118 @@ public class UserController {
     @GetMapping("/me")
     public ResponseEntity<?> me(Authentication auth) {
         try {
-            // Get user details from authentication
-            CustomUserDetails userDetails = (CustomUserDetails) auth.getPrincipal();
-            // Convert entity to domain model
-            User domainUser = userDetails.toDomain();
-            // Convert domain model to response DTO
-            UserResponseDTO dto = UserMapper.toResponseDTO(domainUser);
+            // Validate authentication object
+            if (auth == null) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new ErrorResponse(HttpStatus.UNAUTHORIZED.value(), "Authentication is required"));
+            }
+            
+            // Get user details from authentication with validation
+            Object principal = auth.getPrincipal();
+            if (!(principal instanceof CustomUserDetails)) {
+                System.err.println("Principal is not an instance of CustomUserDetails: " + principal.getClass().getName());
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR.value(), 
+                        "Invalid authentication principal type: " + principal.getClass().getName()));
+            }
+            
+            CustomUserDetails userDetails = (CustomUserDetails) principal;
+            
+            // Convert entity to domain model with validation
+            User domainUser;
+            try {
+                domainUser = userDetails.toDomain();
+                if (domainUser == null) {
+                    throw new IllegalStateException("Domain user conversion returned null");
+                }
+            } catch (Exception e) {
+                System.err.println("Error converting to domain user: " + e.getMessage());
+                e.printStackTrace();
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR.value(), 
+                        "Error in domain conversion: " + e.getMessage()));
+            }
+            
+            // Convert domain model to response DTO with validation
+            UserResponseDTO dto;
+            try {
+                dto = UserMapper.toResponseDTO(domainUser);
+                if (dto == null) {
+                    throw new IllegalStateException("DTO conversion returned null");
+                }
+            } catch (Exception e) {
+                System.err.println("Error converting to DTO: " + e.getMessage());
+                e.printStackTrace();
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR.value(), 
+                        "Error in DTO conversion: " + e.getMessage()));
+            }
+            
             return ResponseEntity.ok(dto);
         } catch (Exception e) {
+            // Log the full stack trace for debugging
+            System.err.println("Error in /users/me endpoint: " + e.getMessage());
+            e.printStackTrace();
+            
+            // Get the root cause for better error reporting
+            Throwable rootCause = e;
+            while (rootCause.getCause() != null) {
+                rootCause = rootCause.getCause();
+            }
+            
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(new ErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR.value(), "Failed to retrieve user information: " + e.getMessage()));
+                .body(new ErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR.value(), 
+                    "Failed to retrieve user information. Root cause: " + rootCause.getMessage()));
+        }
+    }
+    
+    /**
+     * Récupère les informations de profil de l'utilisateur connecté
+     * @param auth L'objet d'authentification Spring Security
+     * @return Les informations de profil de l'utilisateur
+     */
+    @GetMapping("/profile")
+    public ResponseEntity<?> getProfile(Authentication auth) {
+        try {
+            if (auth == null || !auth.isAuthenticated()) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new ErrorResponse(HttpStatus.UNAUTHORIZED.value(), 
+                        "Authentification requise"));
+            }
+            
+            Object principal = auth.getPrincipal();
+            if (!(principal instanceof CustomUserDetails)) {
+                String errorMsg = "Type d'authentification non supporté: " + principal.getClass().getName();
+                System.err.println(errorMsg);
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR.value(), 
+                        errorMsg));
+            }
+            
+            CustomUserDetails userDetails = (CustomUserDetails) principal;
+            UserProfileDto profileDto = userProfileMapper.toDto(userDetails.getUserEntity());
+            
+            if (profileDto == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ErrorResponse(HttpStatus.NOT_FOUND.value(),
+                        "Profil utilisateur non trouvé"));
+            }
+            
+            return ResponseEntity.ok(profileDto);
+            
+        } catch (Exception e) {
+            String errorMsg = "Erreur lors de la récupération du profil: " + e.getMessage();
+            System.err.println(errorMsg);
+            e.printStackTrace();
+            
+            Throwable rootCause = e;
+            while (rootCause.getCause() != null) {
+                rootCause = rootCause.getCause();
+            }
+            
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new ErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR.value(), 
+                    "Erreur serveur: " + rootCause.getMessage()));
         }
     }
     

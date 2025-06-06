@@ -7,6 +7,7 @@ import com.footlivetrack.demo.repository.interfaces.UserRepository;
 import com.footlivetrack.demo.service.interfaces.PaymentMethodService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -25,25 +26,45 @@ public class PaymentMethodServiceImpl implements PaymentMethodService {
 
     @Override
     public List<PaymentMethod> findByUserId(Long userId) {
-        // Check if user exists first
         if (!userExists(userId)) {
             throw new ResourceNotFoundException("User", "id", userId);
         }
-        
-        // Get payment methods
-        List<PaymentMethod> methods = paymentMethodPersistenceRepository.findByUserId(userId);
-        
-        // If no payment methods found, still return an empty list
-        return methods;
+        return paymentMethodPersistenceRepository.findByUserId(userId);
     }
 
     @Override
     public Optional<PaymentMethod> findById(Long id) {
         return paymentMethodPersistenceRepository.findById(id);
     }
-    
+
     @Override
     public boolean userExists(Long userId) {
         return userRepository.existsById(userId);
+    }
+
+    // === NOUVEAU : mise à jour ===
+    @Override
+    @Transactional
+    public PaymentMethod update(Long id, PaymentMethod paymentMethod) {
+        // 1. Récupère l’entité existante ou lève ResourceNotFoundException
+        PaymentMethod existing = paymentMethodPersistenceRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("PaymentMethod", "id", id));
+
+        // 2. Met à jour les champs modifiables
+        existing.setCardNumber(paymentMethod.getCardNumber());
+        existing.setCardholderName(paymentMethod.getCardholderName());
+        existing.setCardType(paymentMethod.getCardType());
+        existing.setExpiryDate(paymentMethod.getExpiryDate());
+        existing.setBillingAddress(paymentMethod.getBillingAddress());
+        return paymentMethodPersistenceRepository.update(existing);
+    }
+
+    @Override
+    @Transactional
+    public void deleteById(Long id) {
+        paymentMethodPersistenceRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("PaymentMethod", "id", id));
+
+        paymentMethodPersistenceRepository.deleteById(id);
     }
 }

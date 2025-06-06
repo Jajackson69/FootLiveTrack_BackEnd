@@ -14,7 +14,7 @@ public class UserResponseDTO {
     // Basic information
     private List<String> names;
     private String email;
-    private boolean verified;
+    private Boolean verified;
     private Role role;
     private double balance;
     
@@ -31,7 +31,7 @@ public class UserResponseDTO {
     private String addressLine1;
     private String addressLine2;
     private String zipCode;
-    private boolean addressVerified;
+    private Boolean addressVerified;
     
     // Identity document
     private IdentityDocumentType identityDocumentType;

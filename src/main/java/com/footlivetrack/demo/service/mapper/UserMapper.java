@@ -2,12 +2,39 @@ package com.footlivetrack.demo.service.mapper;
 
 import com.footlivetrack.demo.domain.Role;
 import com.footlivetrack.demo.domain.User;
+import com.footlivetrack.demo.dto.ProfileResponseDTO;
 import com.footlivetrack.demo.dto.UserResponseDTO;
 import com.footlivetrack.demo.dto.UserRequestDTO;
 import com.footlivetrack.demo.entity.RoleEntity;
 import com.footlivetrack.demo.entity.UserEntity;
 
 public class UserMapper {
+    
+    public static ProfileResponseDTO toProfileResponseDTO(User domain) {
+        if (domain == null) return null;
+        return ProfileResponseDTO.builder()
+                .id(domain.getId())
+                .names(domain.getNames())
+                .username(domain.getEmail()) // Using email as username
+                .email(domain.getEmail())
+                .hashedPassword(domain.getPassword()) // This is already hashed in the database
+                .registrationDate(domain.getRegistrationDate())
+                .verified(domain.getVerified())
+                .role(domain.getRole())
+                .balance(domain.getBalance())
+                .birthDate(domain.getBirthDate())
+                .country(domain.getCountry())
+                .city(domain.getCity())
+                .phoneCountryCode(domain.getPhoneCountryCode())
+                .phoneNumber(domain.getPhoneNumber())
+                .addressLine1(domain.getAddressLine1())
+                .addressLine2(domain.getAddressLine2())
+                .zipCode(domain.getZipCode())
+                .addressVerified(domain.getAddressVerified())
+                .identityDocumentType(domain.getIdentityDocumentType())
+                .identityDocumentNumber(domain.getIdentityDocumentNumber())
+                .build();
+    }
 
     public static User toDomain(UserEntity entity) {
         if (entity == null) return null;
@@ -15,7 +42,7 @@ public class UserMapper {
                 .id(entity.getId())
                 .names(entity.getNames())
                 .email(entity.getEmail())
-                .verified(entity.isVerified())
+                .verified(entity.getVerified())
                 .verificationToken(entity.getVerificationToken())
                 .resetToken(entity.getResetToken())
                 .password(entity.getPassword())
@@ -30,7 +57,7 @@ public class UserMapper {
                 .addressLine1(entity.getAddressLine1())
                 .addressLine2(entity.getAddressLine2())
                 .zipCode(entity.getZipCode())
-                .addressVerified(entity.isAddressVerified())
+                .addressVerified(entity.getAddressVerified())
                 .identityDocumentType(entity.getIdentityDocumentType())
                 .identityDocumentNumber(entity.getIdentityDocumentNumber())
                 .identityDocumentImagePath(entity.getIdentityDocumentImagePath())
@@ -49,7 +76,7 @@ public class UserMapper {
                 .names(domain.getNames())
                 .email(domain.getEmail())
                 .password(domain.getPassword())
-                .verified(domain.isVerified())
+                .verified(domain.getVerified())
                 .verificationToken(domain.getVerificationToken())
                 .resetToken(domain.getResetToken())
                 .balance(domain.getBalance())
@@ -63,7 +90,7 @@ public class UserMapper {
                 .addressLine1(domain.getAddressLine1())
                 .addressLine2(domain.getAddressLine2())
                 .zipCode(domain.getZipCode())
-                .addressVerified(domain.isAddressVerified())
+                .addressVerified(domain.getAddressVerified())
                 .identityDocumentType(domain.getIdentityDocumentType())
                 .identityDocumentNumber(domain.getIdentityDocumentNumber())
                 .identityDocumentImagePath(domain.getIdentityDocumentImagePath())
@@ -80,7 +107,7 @@ public class UserMapper {
         dto.setId(domain.getId());
         dto.setNames(domain.getNames());
         dto.setEmail(domain.getEmail());
-        dto.setVerified(domain.isVerified());
+        dto.setVerified(domain.getVerified());
         dto.setRole(domain.getRole());
         dto.setBalance(domain.getBalance());
         dto.setBirthDate(domain.getBirthDate());
@@ -91,7 +118,7 @@ public class UserMapper {
         dto.setAddressLine1(domain.getAddressLine1());
         dto.setAddressLine2(domain.getAddressLine2());
         dto.setZipCode(domain.getZipCode());
-        dto.setAddressVerified(domain.isAddressVerified());
+        dto.setAddressVerified(domain.getAddressVerified());
         dto.setIdentityDocumentType(domain.getIdentityDocumentType());
         dto.setIdentityDocumentNumber(domain.getIdentityDocumentNumber());
         return dto;

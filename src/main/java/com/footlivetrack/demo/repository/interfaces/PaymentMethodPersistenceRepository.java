@@ -8,4 +8,6 @@ public interface PaymentMethodPersistenceRepository {
     void save(PaymentMethod paymentMethod);
     List<PaymentMethod> findByUserId(Long userId);
     Optional<PaymentMethod> findById(Long id);
+    PaymentMethod update(PaymentMethod paymentMethod);
+    void deleteById(Long id);
 }

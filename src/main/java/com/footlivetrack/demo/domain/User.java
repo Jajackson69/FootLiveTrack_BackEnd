@@ -18,7 +18,7 @@ public class User {
     private final List<String> names;
     private final String email;
     @With
-    private final boolean verified;
+    private final Boolean verified;
     @With private final String verificationToken;
     private final String resetToken;
     private final String password;
@@ -39,7 +39,7 @@ public class User {
     private final String addressLine1;
     private final String addressLine2;
     private final String zipCode;
-    private final boolean addressVerified;
+    private final Boolean addressVerified;
     
     // Identity document
     private final IdentityDocumentType identityDocumentType;
@@ -47,7 +47,7 @@ public class User {
     private final String identityDocumentImagePath;
 
     public User verify() {
-        if (verified) throw new IllegalStateException("Already verified");
+        if (verified != null && verified) throw new IllegalStateException("Already verified");
         return this.toBuilder()
                 .verified(true)
                 .verificationToken(null)
@@ -55,7 +55,7 @@ public class User {
     }
 
     public boolean canLogin() {
-        return verified;
+        return verified != null && verified;
     }
 
     public User addFunds(double amount) {

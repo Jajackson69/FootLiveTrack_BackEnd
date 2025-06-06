@@ -28,7 +28,7 @@ class UserMapperTest {
                 .names(entity.getNames())
                 .email(entity.getEmail())
                 .password(entity.getPassword())
-                .verified(entity.isVerified())
+                .verified(entity.getVerified())
                 .verificationToken(entity.getVerificationToken())
                 .resetToken(entity.getResetToken())
                 .balance(entity.getBalance())
@@ -42,7 +42,7 @@ class UserMapperTest {
                 .addressLine1(entity.getAddressLine1())
                 .addressLine2(entity.getAddressLine2())
                 .zipCode(entity.getZipCode())
-                .addressVerified(entity.isAddressVerified())
+                .addressVerified(entity.getAddressVerified())
                 .identityDocumentType(entity.getIdentityDocumentType())
                 .identityDocumentNumber(entity.getIdentityDocumentNumber())
                 .identityDocumentImagePath(entity.getIdentityDocumentImagePath())
@@ -57,7 +57,7 @@ class UserMapperTest {
                 .names(domain.getNames())
                 .email(domain.getEmail())
                 .password(domain.getPassword())
-                .verified(domain.isVerified())
+                .verified(domain.getVerified())
                 .verificationToken(domain.getVerificationToken())
                 .resetToken(domain.getResetToken())
                 .balance(domain.getBalance())
@@ -71,7 +71,7 @@ class UserMapperTest {
                 .addressLine1(domain.getAddressLine1())
                 .addressLine2(domain.getAddressLine2())
                 .zipCode(domain.getZipCode())
-                .addressVerified(domain.isAddressVerified())
+                .addressVerified(domain.getAddressVerified())
                 .identityDocumentType(domain.getIdentityDocumentType())
                 .identityDocumentNumber(domain.getIdentityDocumentNumber())
                 .identityDocumentImagePath(domain.getIdentityDocumentImagePath())
@@ -106,7 +106,7 @@ class UserMapperTest {
         dto.setId(domain.getId());
         dto.setNames(domain.getNames());
         dto.setEmail(domain.getEmail());
-        dto.setVerified(domain.isVerified());
+        dto.setVerified(domain.getVerified());
         dto.setRole(domain.getRole());
         dto.setBalance(domain.getBalance());
         dto.setBirthDate(domain.getBirthDate());
@@ -117,7 +117,7 @@ class UserMapperTest {
         dto.setAddressLine1(domain.getAddressLine1());
         dto.setAddressLine2(domain.getAddressLine2());
         dto.setZipCode(domain.getZipCode());
-        dto.setAddressVerified(domain.isAddressVerified());
+        dto.setAddressVerified(domain.getAddressVerified());
         dto.setIdentityDocumentType(domain.getIdentityDocumentType());
         dto.setIdentityDocumentNumber(domain.getIdentityDocumentNumber());
         return dto;

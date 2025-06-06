@@ -24,10 +24,10 @@ class UserDomainTest {
 
         User verified = user.verify();
 
-        assertTrue(verified.isVerified());
+        assertTrue(verified.getVerified());
         assertNull(verified.getVerificationToken());
         // original unchanged
-        assertFalse(user.isVerified());
+        assertFalse(user.getVerified());
         assertEquals("token123", user.getVerificationToken());
     }
 
