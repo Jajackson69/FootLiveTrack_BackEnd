@@ -1,8 +1,7 @@
 package com.footlivetrack.demo.service.impl;
 
 import com.footlivetrack.demo.domain.Match;
-import com.footlivetrack.demo.entity.MatchEntity;
-import com.footlivetrack.demo.repository.interfaces.MatchRepository;
+import com.footlivetrack.demo.repository.interfaces.MatchPersistenceRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -18,13 +17,13 @@ import static org.mockito.Mockito.*;
 
 class MatchServiceImplTest {
 
-    private MatchRepository repo;
+    private MatchPersistenceRepository repo;
     private SimpMessagingTemplate messaging;
     private MatchServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        repo = mock(MatchRepository.class);
+        repo = mock(MatchPersistenceRepository.class);
         messaging = mock(SimpMessagingTemplate.class);
         service = new MatchServiceImpl(repo, messaging);
     }
@@ -36,32 +35,25 @@ class MatchServiceImplTest {
                 .matchTime(LocalDateTime.now()).live(false)
                 .imageUrl("url").league("L").oddsHome(1.0).oddsDraw(2.0).oddsAway(3.0)
                 .build();
-        MatchEntity savedEntity = MatchEntity.builder()
-                .id(100L).homeTeam("A").awayTeam("B").homeScore(0).awayScore(0)
-                .matchTime(toCreate.getMatchTime()).live(false)
-                .imageUrl("url").league("L").oddsHome(1.0).oddsDraw(2.0).oddsAway(3.0)
-                .build();
-        when(repo.save(any(MatchEntity.class))).thenReturn(savedEntity);
+        Match savedMatch = toCreate.toBuilder().id(100L).build();
+        when(repo.save(any(Match.class))).thenReturn(savedMatch);
 
         Match result = service.createMatch(toCreate);
 
-        // verify persistence
-        ArgumentCaptor<MatchEntity> saveCap = ArgumentCaptor.forClass(MatchEntity.class);
+        ArgumentCaptor<Match> saveCap = ArgumentCaptor.forClass(Match.class);
         verify(repo).save(saveCap.capture());
         assertThat(saveCap.getValue().getHomeTeam()).isEqualTo("A");
 
-        // verify messaging
         ArgumentCaptor<Match> msgCap = ArgumentCaptor.forClass(Match.class);
         verify(messaging).convertAndSend(eq("/topic/matches"), msgCap.capture());
         assertThat(msgCap.getValue().getId()).isEqualTo(100L);
 
-        // result mapping
         assertThat(result.getId()).isEqualTo(100L);
     }
 
     @Test
     void getAllMatches_returnsMappedList() {
-        MatchEntity e1 = MatchEntity.builder().id(1L).homeTeam("H").awayTeam("A").build();
+        Match e1 = Match.builder().id(1L).homeTeam("H").awayTeam("A").build();
         when(repo.findAll()).thenReturn(Arrays.asList(e1));
 
         List<Match> list = service.getAllMatches();
@@ -72,7 +64,7 @@ class MatchServiceImplTest {
 
     @Test
     void getMatchById_found() {
-        MatchEntity e = MatchEntity.builder().id(2L).build();
+        Match e = Match.builder().id(2L).build();
         when(repo.findById(2L)).thenReturn(Optional.of(e));
 
         Optional<Match> opt = service.getMatchById(2L);
@@ -90,7 +82,7 @@ class MatchServiceImplTest {
 
     @Test
     void getLiveMatches_filtersByLiveTrue() {
-        MatchEntity live = MatchEntity.builder().id(4L).live(true).build();
+        Match live = Match.builder().id(4L).live(true).build();
         when(repo.findByLiveTrue()).thenReturn(Arrays.asList(live));
 
         List<Match> liveList = service.getLiveMatches();
@@ -112,14 +104,12 @@ class MatchServiceImplTest {
         Match toUpdate = Match.builder().id(6L).homeTeam("X").awayTeam("Y").homeScore(1).awayScore(1)
                 .matchTime(LocalDateTime.now()).live(false).imageUrl(null).league("L").oddsHome(1).oddsDraw(1).oddsAway(1)
                 .build();
-        MatchEntity updatedEntity = MatchEntity.builder().id(6L).homeScore(9).awayScore(8)
-                .homeTeam("X").awayTeam("Y").matchTime(toUpdate.getMatchTime()).live(false)
-                .imageUrl(null).league("L").oddsHome(1).oddsDraw(1).oddsAway(1).build();
-        when(repo.save(any(MatchEntity.class))).thenReturn(updatedEntity);
+        Match updatedMatch = toUpdate.toBuilder().homeScore(9).awayScore(8).build();
+        when(repo.save(any(Match.class))).thenReturn(updatedMatch);
 
         Match result = service.updateMatch(toUpdate);
 
-        verify(repo).save(any(MatchEntity.class));
+        verify(repo).save(any(Match.class));
         verify(messaging).convertAndSend(eq("/topic/matches"), any(Match.class));
         assertThat(result.getHomeScore()).isEqualTo(9);
     }

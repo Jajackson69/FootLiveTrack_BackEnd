@@ -1,23 +1,40 @@
 package com.footlivetrack.demo.util;
 
-import com.footlivetrack.demo.entity.UserEntity;
-import com.footlivetrack.demo.domain.Role;
+
+import com.footlivetrack.demo.domain.User;
 import io.jsonwebtoken.Claims;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class JwtUtilTest {
 
     private JwtUtil jwtUtil;
-    private UserEntity user;
+    private User user;
 
     @BeforeEach
     void setUp() {
         jwtUtil = new JwtUtil();
-        user = UserEntity.builder()
+        user = User.builder()
+                .names(List.of("Test", "User"))
                 .email("test@e.com")
-                .role(Role.BETTER)
+                .password("password")
+                .verified(true)
+                .birthDate(LocalDate.of(1990, 1, 1))
+                .country("US")
+                .city("New York")
+                .phoneCountryCode("+1")
+                .phoneNumber("1234567890")
+                .addressLine1("123 Main St")
+                .zipCode("10001")
+                .addressVerified(false)
+                .identityDocumentType(com.footlivetrack.demo.entity.IdentityDocumentType.PASSPORT)
+                .identityDocumentNumber("AB123456")
+                .role(com.footlivetrack.demo.domain.Role.BETTER)
                 .build();
     }
 
@@ -34,7 +51,7 @@ class JwtUtilTest {
         Claims claims = jwtUtil.getClaims(token);
 
         assertEquals("test@e.com", claims.getSubject());
-        assertEquals("BETTER", claims.get("role", String.class));
+        assertEquals("BETTER", claims.get("role"));
     }
 
     @Test

@@ -97,7 +97,6 @@ public class PaymentMethodController {
         }
     }
 
-    // === NOUVEAU : Update ===
     @PutMapping("/{id}")
     public ResponseEntity<?> update(
             @PathVariable Long id,
@@ -123,7 +122,6 @@ public class PaymentMethodController {
         }
     }
 
-    // === NOUVEAU : Delete ===
     @DeleteMapping("/{id}")
     public ResponseEntity<?> delete(@PathVariable Long id) {
         try {

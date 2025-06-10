@@ -12,9 +12,7 @@ import org.springframework.http.*;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.web.client.RestTemplate;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
+import java.util.Map;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -23,18 +21,16 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Testcontainers
 public class E2EIntegrationTests {
-
-    @Container
-    public static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15")
-            .withDatabaseName("testdb").withUsername("test").withPassword("test");
 
     @DynamicPropertySource
     static void registerDbProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", postgres::getUsername);
-        registry.add("spring.datasource.password", postgres::getPassword);
+        registry.add("spring.datasource.url", 
+            () -> "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE");
+        registry.add("spring.datasource.username", () -> "sa");
+        registry.add("spring.datasource.password", () -> "");
+        registry.add("spring.jpa.database-platform", 
+            () -> "org.hibernate.dialect.H2Dialect");
     }
 
     @LocalServerPort
@@ -98,13 +94,13 @@ public class E2EIntegrationTests {
         // 5. Access protected '/users/me'
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth(jwt);
-        ResponseEntity<Map<String, Object>> meRes = rest.exchange(
+        ResponseEntity<Map<String, Object>> response = rest.exchange(
                 baseUrl + "/users/me",
                 HttpMethod.GET,
                 new HttpEntity<>(headers),
                 new ParameterizedTypeReference<>() {});
-        assertThat(meRes.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(meRes.getBody().get("email")).isEqualTo("alice@example.com");
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody().get("email")).isEqualTo("alice@example.com");
     }
 
     /**
@@ -134,11 +130,11 @@ public class E2EIntegrationTests {
                 "oddsDraw", 2.0,
                 "oddsAway", 3.0
         );
-        ResponseEntity<Map> createRes = rest.exchange(
+        ResponseEntity<Map<String, Object>> createRes = rest.exchange(
                 baseUrl + "/api/matches",
                 HttpMethod.POST,
                 new HttpEntity<>(matchReq, headers),
-                Map.class);
+                new ParameterizedTypeReference<Map<String, Object>>() {});
         assertThat(createRes.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         Integer id = (Integer) createRes.getBody().get("id");
         assertThat(id).isPositive();
@@ -148,7 +144,7 @@ public class E2EIntegrationTests {
                 baseUrl + "/api/matches",
                 HttpMethod.GET,
                 new HttpEntity<>(headers),
-                new ParameterizedTypeReference<>() {});
+                new ParameterizedTypeReference<List<Map<String, Object>>>() {});
         assertThat(allRes.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(allRes.getBody()).anyMatch(m -> m.get("id").equals(id));
 
@@ -157,7 +153,7 @@ public class E2EIntegrationTests {
                 baseUrl + "/api/matches/" + id,
                 HttpMethod.GET,
                 new HttpEntity<>(headers),
-                new ParameterizedTypeReference<>() {});
+                new ParameterizedTypeReference<Map<String, Object>>() {});
         assertThat(getRes.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(getRes.getBody().get("homeTeam")).isEqualTo("TeamA");
 
@@ -172,11 +168,11 @@ public class E2EIntegrationTests {
                 "oddsDraw", 2.0,
                 "oddsAway", 3.0
         );
-        ResponseEntity<Map> updateRes = rest.exchange(
+        ResponseEntity<Map<String, Object>> updateRes = rest.exchange(
                 baseUrl + "/api/matches/" + id,
                 HttpMethod.PUT,
                 new HttpEntity<>(updateReq, headers),
-                Map.class);
+                new ParameterizedTypeReference<Map<String, Object>>() {});
         assertThat(updateRes.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(updateRes.getBody().get("homeScore")).isEqualTo(0);
 

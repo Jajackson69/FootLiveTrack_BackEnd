@@ -1,41 +1,100 @@
+# Use Docker executor with Java 17 image
 image: gradle:8.10.0-jdk17-jammy
 
+# Define variables
 variables:
+  # SonarQube configuration
   SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
   GIT_DEPTH: "0"
-  SONAR_HOST_URL: "http://host.docker.internal:9000"
-  SONAR_TOKEN: "sqp_5372d72613686c706b5a00ec0566b45492f88833"
+  # Update these with your SonarQube server details
+  SONAR_HOST_URL: "${SONAR_HOST_URL}"  # Should be set in GitLab CI/CD variables
+  SONAR_TOKEN: "${SONAR_TOKEN}"        # Should be set in GitLab CI/CD variables
+  
+  # Gradle configuration
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+  GRADLE_USER_HOME: "${CI_PROJECT_DIR}/.gradle"
+
+# Cache directories between jobs
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - .gradle/wrapper
+    - .gradle/caches
+    - build/
 
 stages:
   - build
   - test
   - sonar
 
+# Build stage
 build:
   stage: build
   script:
     - chmod +x gradlew
-    - ./gradlew build -x test
+    - ./gradlew assemble --info
+  artifacts:
+    paths:
+      - build/libs/
+    expire_in: 1 week
 
+# Test stage
 test:
   stage: test
+  services:
+    - name: postgres:13
+      alias: postgres
+      command: ["postgres", "-c", "log_statement=all", "-c", "log_destination=stderr"]
+      variables:
+        POSTGRES_DB: testdb
+        POSTGRES_USER: postgres
+        POSTGRES_PASSWORD: postgres
+        POSTGRES_HOST_AUTH_METHOD: trust
+  variables:
+    SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/testdb
+    SPRING_DATASOURCE_USERNAME: postgres
+    SPRING_DATASOURCE_PASSWORD: postgres
   script:
     - chmod +x gradlew
-    - ./gradlew test jacocoTestReport
+    - ./gradlew test jacocoTestReport --info
+  artifacts:
+    when: always
+    reports:
+      junit: build/test-results/test/**/TEST-*.xml
+    paths:
+      - build/reports/tests/test/
+      - build/reports/jacoco/test/
+    expire_in: 1 week
 
+# SonarQube analysis stage
 sonarqube:
   stage: sonar
+  image: gradle:8.10.0-jdk17-jammy
+  variables:
+    GIT_DEPTH: 0  # Full git history is needed for SonarQube
   cache:
-    key: "sonar-cache-$CI_COMMIT_REF_SLUG"
+    key: "sonar-cache-${CI_COMMIT_REF_SLUG}"
     paths:
       - "${SONAR_USER_HOME}/cache"
-      - sonar-scanner/
+      - "${GRADLE_USER_HOME}"
   script:
     - chmod +x gradlew
-    - ./gradlew sonarqube -Dsonar.host.url=$SONAR_HOST_URL -Dsonar.token=$SONAR_TOKEN
+    - ./gradlew sonarqube --info \
+        -Dsonar.host.url=${SONAR_HOST_URL} \
+        -Dsonar.login=${SONAR_TOKEN} \
+        -Dsonar.projectKey=${CI_PROJECT_NAME} \
+        -Dsonar.projectName=${CI_PROJECT_NAME} \
+        -Dsonar.projectVersion=${CI_COMMIT_SHA} \
+        -Dsonar.sources=src \
+        -Dsonar.tests=src/test \
+        -Dsonar.java.binaries=build/classes \
+        -Dsonar.junit.reportPaths=build/test-results/test \
+        -Dsonar.jacoco.reportPaths=build/jacoco/test.exec \
+        -Dsonar.java.checkstyle.reportPaths=build/reports/checkstyle/main.xml
   only:
     - merge_requests
-    - master
     - main
     - develop
   allow_failure: true
+  dependencies:
+    - test

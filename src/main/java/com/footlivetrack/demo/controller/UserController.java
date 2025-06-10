@@ -184,12 +184,7 @@ public class UserController {
                     "Failed to retrieve user information. Root cause: " + rootCause.getMessage()));
         }
     }
-    
-    /**
-     * Récupère les informations de profil de l'utilisateur connecté
-     * @param auth L'objet d'authentification Spring Security
-     * @return Les informations de profil de l'utilisateur
-     */
+
     @GetMapping("/profile")
     public ResponseEntity<?> getProfile(Authentication auth) {
         try {

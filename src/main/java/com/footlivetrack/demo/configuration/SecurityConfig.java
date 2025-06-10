@@ -69,19 +69,6 @@ public class SecurityConfig {
             .requestMatchers(HttpMethod.PUT, "/api/matches/**").hasRole("ADMIN")
             .requestMatchers(HttpMethod.DELETE, "/api/matches/**").hasRole("ADMIN")
             .anyRequest().authenticated()
-                // Allow request options
-                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                .requestMatchers("/users/register", "/users/verify/**", "/users/login").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/matches/**").permitAll()
-                .requestMatchers("/api/football/**").permitAll()
-                // Allow access to user profile
-                .requestMatchers("/users/me").authenticated()
-                .requestMatchers("/users/profile").authenticated()
-                // Only admins
-                .requestMatchers(HttpMethod.POST, "/api/matches/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/matches/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/api/matches/**").hasRole("ADMIN")
-                .anyRequest().authenticated()
         );
 
         http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

@@ -4,10 +4,7 @@ package com.footlivetrack.demo.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.footlivetrack.demo.domain.Match;
 import com.footlivetrack.demo.dto.MatchRequestDTO;
-import com.footlivetrack.demo.dto.MatchResponseDTO;
 import com.footlivetrack.demo.service.interfaces.MatchService;
-import com.footlivetrack.demo.service.mapper.MatchMapper;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -15,6 +12,10 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import com.footlivetrack.demo.configuration.SecurityConfig;
+import com.footlivetrack.demo.validation.MatchValidator;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -28,6 +29,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(MatchController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class MatchControllerTest {
 
     @Autowired
@@ -38,13 +40,20 @@ class MatchControllerTest {
 
     @MockitoBean
     private MatchService matchService;
+    
+    @MockitoBean
+    private MatchValidator matchValidator;
+    
+    @MockitoBean
+    private SecurityConfig securityConfig;
+    
+    @MockitoBean
+    private JavaMailSender mailSender;
 
     private Match sampleMatch;
-    private MatchResponseDTO sampleResponseDto;
-    private MatchRequestDTO sampleRequestDto;
+    private final MatchRequestDTO sampleRequestDto;
 
-    @BeforeEach
-    void setup() {
+    public MatchControllerTest() {
         sampleMatch = Match.builder()
                 .id(1L)
                 .homeTeam("Team A")
@@ -59,8 +68,7 @@ class MatchControllerTest {
                 .oddsDraw(3.2)
                 .oddsAway(2.8)
                 .build();
-        sampleResponseDto = MatchMapper.toResponseDTO(sampleMatch);
-        sampleRequestDto = MatchRequestDTO.builder()
+        this.sampleRequestDto = MatchRequestDTO.builder()
                 .homeTeam(sampleMatch.getHomeTeam())
                 .awayTeam(sampleMatch.getAwayTeam())
                 .matchTime(sampleMatch.getMatchTime())

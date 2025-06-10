@@ -52,9 +52,7 @@ public class CustomUserDetails implements UserDetails {
 
     public User toDomain() {
         try {
-            // Ensure all required fields are properly initialized for admin users
             if (userEntity.getRole() != null && userEntity.getRole().name().equals("ADMIN")) {
-                // For admin users, ensure all required fields have default values if null
                 if (userEntity.getNames() == null) {
                     userEntity.setNames(new java.util.ArrayList<>());
                     if (userEntity.getNames().isEmpty()) {
