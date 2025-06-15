@@ -57,10 +57,10 @@ jacocoTestReport {
     }
 }
 
-// Configure the sonar task to run after build and test
-tasks.named('sonar').configure {
-    dependsOn 'test', 'jacocoTestReport'  // Ensure tests and reports are generated first
-    mustRunAfter 'build'  // Ensure build runs first
+// Configure the sonarqube task to run after build and test
+tasks.named('sonarqube') {
+    dependsOn test, jacocoTestReport
+    mustRunAfter build
 }
 
 sonarqube {
@@ -82,14 +82,14 @@ sonarqube {
         property 'sonar.test.inclusions', '**/*Test.java'
         
         // Binary directories
-        property 'sonar.java.binaries', "${project.buildDir}/classes/java/main"
-        property 'sonar.java.test.binaries', "${project.buildDir}/classes/java/test"
-        property 'sonar.java.libraries', "${project.buildDir}/libs/*.jar"
+        property 'sonar.java.binaries', layout.buildDirectory.dir('classes/java/main').get().asFile
+        property 'sonar.java.test.binaries', layout.buildDirectory.dir('classes/java/test').get().asFile
+        property 'sonar.java.libraries', layout.buildDirectory.dir('libs').get().asFile.toString() + '/*.jar'
         
         // Test coverage
-        property 'sonar.coverage.jacoco.xmlReportPaths', "${project.buildDir}/reports/jacoco/test/jacocoTestReport.xml"
-        property 'sonar.jacoco.reportPaths', "${project.buildDir}/jacoco/test.exec"
-        property 'sonar.junit.reportPaths', "${project.buildDir}/test-results/test"
+        property 'sonar.coverage.jacoco.xmlReportPaths', layout.buildDirectory.file('reports/jacoco/test/jacocoTestReport.xml').get().asFile
+        property 'sonar.jacoco.reportPaths', layout.buildDirectory.file('jacoco/test.exec').get().asFile
+        property 'sonar.junit.reportPaths', layout.buildDirectory.dir('test-results/test').get().asFile
         
         // Performance and compatibility settings
         property 'sonar.gradle.skipCompile', 'true'
@@ -99,6 +99,27 @@ sonarqube {
         
         // Exclude generated sources and test files from analysis
         property 'sonar.coverage.exclusions', '**/model/**/*.java,**/config/**/*.java,**/dto/**/*.java'
+    }
+}
+
+// Configure dependency resolution to exclude vulnerable versions and force secure ones
+configurations.configureEach {
+    // Exclude the vulnerable version
+    exclude group: 'org.apache.commons', module: 'commons-compress'
+    
+    resolutionStrategy {
+        // Force the secure version
+        force 'org.apache.commons:commons-compress:1.26.2'
+        
+        // Fail the build if any dependency tries to use the vulnerable version
+        failOnVersionConflict()
+    }
+}
+
+// Explicitly declare the secure version
+dependencies {
+    implementation('org.apache.commons:commons-compress:1.26.2') {
+        because 'Address CVE-2024-25710 and CVE-2024-26308'
     }
 }
 
@@ -118,7 +139,7 @@ dependencies {
 	testImplementation 'org.springframework.boot:spring-boot-test-autoconfigure'
 
 	// Database
-	implementation 'org.postgresql:postgresql:42.6.0'
+	implementation 'org.postgresql:postgresql:42.7.7'
 
 
 	// Lombok
@@ -131,8 +152,8 @@ dependencies {
 	// Tests
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testImplementation 'org.springframework.security:spring-security-test'
-	testImplementation 'org.testcontainers:junit-jupiter:1.19.0'
-	testImplementation 'org.testcontainers:postgresql:1.19.0'
+	testImplementation 'org.testcontainers:junit-jupiter:1.21.1'
+	testImplementation 'org.testcontainers:postgresql:1.21.1'
 
 	// Messaging
 	implementation 'org.springframework:spring-messaging'
