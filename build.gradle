@@ -1,10 +1,9 @@
 plugins {
-	id 'java'
-	id 'org.springframework.boot' version '3.4.3'
-	id 'io.spring.dependency-management' version '1.1.7'
-	id 'jacoco'
-	id "org.sonarqube" version "6.0.1.5171"
-
+    id 'java'
+    id 'org.springframework.boot' version '3.4.3'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'jacoco'
+    id 'org.sonarqube' version '4.4.1.3373'
 }
 
 group = 'com.footlivetrack'
@@ -57,21 +56,25 @@ jacocoTestReport {
 	}
 }
 
-sonar {
+sonarqube {
     properties {
-        property "sonar.projectKey", "footlivetrack_backend"
-        property "sonar.projectName", "FootLiveTrack Backend"
-        property "sonar.host.url", System.getenv('SONAR_HOST_URL') ?: 'http://localhost:9000'
-        property "sonar.login", System.getenv('SONAR_TOKEN') ?: ''
-        property "sonar.java.coveragePlugin", "jacoco"
-        property "sonar.coverage.jacoco.xmlReportPaths", "${project.buildDir}/reports/jacoco/test/jacocoTestReport.xml"
-        property "sonar.junit.reportPaths", "${project.buildDir}/test-results/test"
-        property "sonar.java.binaries", "${project.buildDir}/classes"
-        property "sonar.java.libraries", "${project.configurations.runtimeClasspath.asPath}"
-        property "sonar.test.inclusions", "**/*Test.java"
-        property "sonar.sourceEncoding", "UTF-8"
-        property "sonar.tests", "src/test"
-        property "sonar.testExecutionReportPaths", "${project.buildDir}/test-results/test/TEST-*.xml"
+        property 'sonar.projectKey', 'footlivetrack_backend'
+        property 'sonar.projectName', 'FootLiveTrack Backend'
+        property 'sonar.host.url', System.getenv('SONAR_HOST_URL') ?: 'http://localhost:9000'
+        property 'sonar.login', System.getenv('SONAR_TOKEN') ?: ''
+        property 'sonar.java.coveragePlugin', 'jacoco'
+        property 'sonar.coverage.jacoco.xmlReportPaths', "${project.buildDir}/reports/jacoco/test/jacocoTestReport.xml"
+        property 'sonar.junit.reportPaths', "${project.buildDir}/test-results/test"
+        property 'sonar.java.binaries', "${project.buildDir}/classes"
+        property 'sonar.java.libraries', "${project.configurations.runtimeClasspath.asPath}"
+        property 'sonar.test.inclusions', '**/*Test.java'
+        property 'sonar.sourceEncoding', 'UTF-8'
+        property 'sonar.tests', 'src/test'
+        property 'sonar.testExecutionReportPaths', "${project.buildDir}/test-results/test/TEST-*.xml"
+        
+        // Add these properties to fix deprecation warnings
+        property 'sonar.gradle.skipCompile', 'true'
+        property 'sonar.scm.provider', 'git'
     }
 }
 dependencies {
@@ -117,13 +120,4 @@ dependencies {
 
 }
 
-test {
-    useJUnitPlatform()
-    testLogging {
-        events 'passed', 'skipped', 'failed'
-        showStandardStreams = true
-        exceptionFormat = 'full'
-    }
-    systemProperty 'spring.profiles.active', 'test'
-    finalizedBy jacocoTestReport
-}
+
