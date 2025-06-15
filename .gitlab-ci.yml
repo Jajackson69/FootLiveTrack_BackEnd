@@ -6,21 +6,20 @@ variables:
   # SonarQube configuration
   SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
   GIT_DEPTH: "0"
-  # Update these with your SonarQube server details
-  SONAR_HOST_URL: "${SONAR_HOST_URL}"  # Should be set in GitLab CI/CD variables
-  SONAR_TOKEN: "${SONAR_TOKEN}"        # Should be set in GitLab CI/CD variables
-  
   # Gradle configuration
-  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.caching=true"
   GRADLE_USER_HOME: "${CI_PROJECT_DIR}/.gradle"
+  # Java options
+  JAVA_TOOL_OPTIONS: "-Dfile.encoding=UTF-8"
 
-# Cache directories between jobs
+# Cache configuration
 cache:
-  key: ${CI_COMMIT_REF_SLUG}
+  key: "${CI_COMMIT_REF_SLUG}"
   paths:
     - .gradle/wrapper
     - .gradle/caches
     - build/
+  policy: pull-push
 
 stages:
   - build
@@ -32,11 +31,18 @@ build:
   stage: build
   script:
     - chmod +x gradlew
-    - ./gradlew assemble --info
+    - ./gradlew clean assemble --info --stacktrace
   artifacts:
     paths:
       - build/libs/
     expire_in: 1 week
+  cache:
+    key: "${CI_COMMIT_REF_SLUG}"
+    paths:
+      - .gradle/wrapper
+      - .gradle/caches
+      - build/
+    policy: pull-push
 
 # Test stage
 test:
@@ -56,47 +62,45 @@ test:
     SPRING_DATASOURCE_PASSWORD: postgres
   script:
     - chmod +x gradlew
-    - ./gradlew test jacocoTestReport --info
+    - ./gradlew test jacocoTestReport --info --stacktrace
   artifacts:
     when: always
     reports:
       junit: build/test-results/test/**/TEST-*.xml
     paths:
-      - build/reports/tests/test/
-      - build/reports/jacoco/test/
+      - build/reports/
+      - build/test-results/
+      - build/jacoco/
     expire_in: 1 week
+  cache:
+    key: "${CI_COMMIT_REF_SLUG}"
+    paths:
+      - .gradle/wrapper
+      - .gradle/caches
+      - build/
+    policy: pull-push
 
 # SonarQube analysis stage
 sonarqube:
   stage: sonar
   image: gradle:8.10.0-jdk17-jammy
   variables:
-    GIT_DEPTH: 0  # Full git history is needed for SonarQube
-  cache:
-    key: "sonar-cache-${CI_COMMIT_REF_SLUG}"
-    paths:
-      - "${SONAR_USER_HOME}/cache"
-      - "${GRADLE_USER_HOME}"
+    GIT_DEPTH: "0"  # Full git history is needed for SonarQube
   script:
     - chmod +x gradlew
-    # First build the project to ensure all classes are compiled
-    - ./gradlew clean build --no-daemon
-    # Then run the sonar analysis
-    - ./gradlew sonar --info \
-      -Dsonar.host.url=${SONAR_HOST_URL} \
-      -Dsonar.login=${SONAR_TOKEN} \
-      -Dsonar.projectKey=${CI_PROJECT_NAME} \
-      -Dsonar.projectName=${CI_PROJECT_NAME} \
-      -Dsonar.java.binaries=build/classes \
-      -Dsonar.java.libraries=build/libs/*.jar \
-      -Dsonar.sources=src/main \
-      -Dsonar.tests=src/test \
-      -Dsonar.test.inclusions=src/test/**/* \
-      -Dsonar.coverage.jacoco.xmlReportPaths=build/reports/jacoco/test/jacocoTestReport.xml \
-      -Dsonar.junit.reportPaths=build/test-results/test \
-      -Dsonar.sourceEncoding=UTF-8 \
-      -Dsonar.java.coveragePlugin=jacoco \
-      -Dsonar.scm.disabled=true
+    # Run the sonar analysis (build and test are already done in previous stages)
+    - ./gradlew sonar \
+        -Dsonar.host.url=${SONAR_HOST_URL} \
+        -Dsonar.login=${SONAR_TOKEN} \
+        -Dsonar.projectKey=${CI_PROJECT_NAME} \
+        -Dsonar.projectName=${CI_PROJECT_NAME} \
+        --info --stacktrace
+  cache:
+    key: "${CI_COMMIT_REF_SLUG}"
+    paths:
+      - .gradle/
+      - build/
+    policy: pull
   only:
     - merge_requests
     - main

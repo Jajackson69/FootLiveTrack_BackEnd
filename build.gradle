@@ -48,12 +48,19 @@ test {
 }
 
 jacocoTestReport {
-	dependsOn test
-	reports {
-		xml.required.set(true)
-		html.required.set(true)
-		csv.required.set(false)
-	}
+    dependsOn test
+    reports {
+        xml.required = true
+        html.required = true
+        csv.required = false
+        xml.outputLocation = layout.buildDirectory.file("reports/jacoco/test/jacocoTestReport.xml")
+    }
+}
+
+// Configure the sonar task to run after build and test
+tasks.named('sonar').configure {
+    dependsOn 'test', 'jacocoTestReport'  // Ensure tests and reports are generated first
+    mustRunAfter 'build'  // Ensure build runs first
 }
 
 sonarqube {
@@ -62,31 +69,36 @@ sonarqube {
         property 'sonar.projectKey', 'footlivetrack_backend'
         property 'sonar.projectName', 'FootLiveTrack Backend'
         property 'sonar.host.url', System.getenv('SONAR_HOST_URL') ?: 'http://localhost:9000'
-
+        
         // Java specific properties
         property 'sonar.java.source', '17'
         property 'sonar.java.target', '17'
         property 'sonar.sourceEncoding', 'UTF-8'
-
+        property 'sonar.java.coveragePlugin', 'jacoco'
+        
         // Source and test directories
         property 'sonar.sources', 'src/main/java'
         property 'sonar.tests', 'src/test/java'
         property 'sonar.test.inclusions', '**/*Test.java'
-
+        
         // Binary directories
-        property 'sonar.java.binaries', 'build/classes/java/main'
-        property 'sonar.java.test.binaries', 'build/classes/java/test'
-        property 'sonar.java.libraries', 'build/libs/*.jar'
-
+        property 'sonar.java.binaries', "${project.buildDir}/classes/java/main"
+        property 'sonar.java.test.binaries', "${project.buildDir}/classes/java/test"
+        property 'sonar.java.libraries', "${project.buildDir}/libs/*.jar"
+        
         // Test coverage
         property 'sonar.coverage.jacoco.xmlReportPaths', "${project.buildDir}/reports/jacoco/test/jacocoTestReport.xml"
+        property 'sonar.jacoco.reportPaths', "${project.buildDir}/jacoco/test.exec"
         property 'sonar.junit.reportPaths', "${project.buildDir}/test-results/test"
-
+        
         // Performance and compatibility settings
         property 'sonar.gradle.skipCompile', 'true'
         property 'sonar.scm.disabled', 'true'
         property 'sonar.qualitygate.wait', 'true'
         property 'sonar.verbose', 'true'
+        
+        // Exclude generated sources and test files from analysis
+        property 'sonar.coverage.exclusions', '**/model/**/*.java,**/config/**/*.java,**/dto/**/*.java'
     }
 }
 
