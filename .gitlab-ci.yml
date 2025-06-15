@@ -89,12 +89,7 @@ sonarqube:
   script:
     - chmod +x gradlew
     # Run the sonar analysis (build and test are already done in previous stages)
-    - ./gradlew sonar \
-        -Dsonar.host.url=${SONAR_HOST_URL} \
-        -Dsonar.login=${SONAR_TOKEN} \
-        -Dsonar.projectKey=${CI_PROJECT_NAME} \
-        -Dsonar.projectName=${CI_PROJECT_NAME} \
-        --info --stacktrace
+    - ./gradlew sonar -Dsonar.host.url=${SONAR_HOST_URL} -Dsonar.login=${SONAR_TOKEN} -Dsonar.projectKey=${CI_PROJECT_NAME} -Dsonar.projectName=${CI_PROJECT_NAME} --info --stacktrace
   cache:
     key: "${CI_COMMIT_REF_SLUG}"
     paths:
