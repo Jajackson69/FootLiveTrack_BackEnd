@@ -25,7 +25,8 @@ public class UserEntity {
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "user_names", joinColumns = @JoinColumn(name = "user_id"))
     @Column(name = "name")
-    private List<String> names = new ArrayList<>(); // Multiple names with a limit of 5 names
+    @Builder.Default
+    private List<String> names = new ArrayList<>();
 
     private String email;
     private String password;
