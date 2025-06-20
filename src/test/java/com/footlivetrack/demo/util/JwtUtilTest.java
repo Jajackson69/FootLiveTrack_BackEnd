@@ -1,7 +1,7 @@
 package com.footlivetrack.demo.util;
 
-
 import com.footlivetrack.demo.domain.User;
+import com.footlivetrack.demo.domain.IdentityDocumentType;
 import io.jsonwebtoken.Claims;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,7 +32,7 @@ class JwtUtilTest {
                 .addressLine1("123 Main St")
                 .zipCode("10001")
                 .addressVerified(false)
-                .identityDocumentType(com.footlivetrack.demo.entity.IdentityDocumentType.PASSPORT)
+                .identityDocumentType(IdentityDocumentType.PASSPORT)
                 .identityDocumentNumber("AB123456")
                 .role(com.footlivetrack.demo.domain.Role.BETTER)
                 .build();

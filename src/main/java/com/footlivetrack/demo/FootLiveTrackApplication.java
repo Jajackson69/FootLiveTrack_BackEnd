@@ -7,7 +7,9 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
+@EnableScheduling
 @SpringBootApplication
 public class FootLiveTrackApplication {
 
@@ -18,26 +20,5 @@ public class FootLiveTrackApplication {
 		SpringApplication.run(FootLiveTrackApplication.class, args);
 	}
 
-	@EventListener(ApplicationReadyEvent.class)
-	public void testEmail() {
-		try {
-			SimpleMailMessage message = new SimpleMailMessage();
-			message.setFrom("footlivetrack.app@gmail.com");
-			message.setTo("footlivetrack.app@gmail.com");
-			message.setSubject("Test Email");
-			message.setText("Ceci est un email de test pour vérifier la configuration SMTP");
-
-			mailSender.send(message);
-
-			System.out.println("========================================");
-			System.out.println("Test Email Sent!");
-			System.out.println("========================================");
-		} catch (Exception e) {
-			System.out.println("========================================");
-			System.out.println("Error during email trying to be sent " + e.getMessage());
-			e.printStackTrace();
-			System.out.println("========================================");
-		}
-	}
 
 }

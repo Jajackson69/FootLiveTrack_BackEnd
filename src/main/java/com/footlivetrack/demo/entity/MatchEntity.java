@@ -24,9 +24,23 @@ public class MatchEntity {
     private int awayScore;
     private LocalDateTime matchTime;
     private boolean live;
-    private String imageUrl;
     private String league;
     private double oddsHome;
     private double oddsDraw;
     private double oddsAway;
+
+    @Column(columnDefinition = "TEXT")
+    private String totalGoalsOddsJson; // JSON string for total goals odds
+
+    @Column(columnDefinition = "TEXT")
+    private String totalGoalsPerTeamOddsJson; // JSON string for per-team total goals odds
+
+    private String homeTeamImageUrl;
+    private String awayTeamImageUrl;
+
+    @Column(nullable = false)
+    private String status; // UPCOMING, LIVE, HALFTIME, FINISHED
+
+    @Column(nullable = false)
+    private int currentMinute;
 }

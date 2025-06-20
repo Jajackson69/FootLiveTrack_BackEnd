@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Entity
 @Table(name = "bets")
-public class Bet {
+public class BetEntity {
     
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -33,7 +33,7 @@ public class Bet {
     
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private BetType betType;
+    private BetTypeEntity betType;
     
     @Column(nullable = false)
     private Double potentialWinnings;
@@ -43,24 +43,20 @@ public class Bet {
     
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private BetStatus status;
+    private BetStatusEntity status;
     
     @Column(nullable = false)
     private LocalDateTime placedAt;
     
     private LocalDateTime settledAt;
     
-    public enum BetStatus {
-        PENDING,
-        WON,
-        LOST,
-        CANCELLED
-    }
+    @Column(nullable = true)
+    private Double totalGoalsValue;
     
-    public enum BetType {
-        HOME_WIN,
-        DRAW,
-        AWAY_WIN,
-        // Ajoutez d'autres types de paris si nécessaire
-    }
+    @Column(nullable = true)
+    private String overUnderSelection;
+    
+    @Column(nullable = true)
+    private String team;
+
 }

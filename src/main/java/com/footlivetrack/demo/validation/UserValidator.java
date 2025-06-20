@@ -1,7 +1,7 @@
 package com.footlivetrack.demo.validation;
 
 import com.footlivetrack.demo.domain.User;
-import com.footlivetrack.demo.entity.IdentityDocumentType;
+import com.footlivetrack.demo.entity.IdentityDocumentTypeEntity;
 import com.footlivetrack.demo.exception.ValidationException;
 import com.footlivetrack.demo.repository.interfaces.UserPersistenceRepository;
 import lombok.RequiredArgsConstructor;
@@ -173,7 +173,7 @@ public class UserValidator {
         }
     }
     
-    public void validateIdentityDocumentType(IdentityDocumentType identityDocumentType) {
+    public void validateIdentityDocumentType(com.footlivetrack.demo.domain.IdentityDocumentType identityDocumentType) {
         if (identityDocumentType == null) {
             throw new ValidationException("Identity document type is required");
         }

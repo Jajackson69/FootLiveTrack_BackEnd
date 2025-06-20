@@ -1,5 +1,4 @@
-package com.footlivetrack.demo.entity;
-
+package com.footlivetrack.demo.domain;
 
 public enum IdentityDocumentType {
     PASSPORT,

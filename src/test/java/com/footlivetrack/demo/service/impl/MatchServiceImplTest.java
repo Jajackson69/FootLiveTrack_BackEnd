@@ -2,6 +2,7 @@ package com.footlivetrack.demo.service.impl;
 
 import com.footlivetrack.demo.domain.Match;
 import com.footlivetrack.demo.repository.interfaces.MatchPersistenceRepository;
+import com.footlivetrack.demo.service.interfaces.BetService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -19,13 +20,15 @@ class MatchServiceImplTest {
 
     private MatchPersistenceRepository repo;
     private SimpMessagingTemplate messaging;
+    private BetService betService;
     private MatchServiceImpl service;
 
     @BeforeEach
     void setUp() {
         repo = mock(MatchPersistenceRepository.class);
         messaging = mock(SimpMessagingTemplate.class);
-        service = new MatchServiceImpl(repo, messaging);
+        betService = mock(BetService.class);
+        service = new MatchServiceImpl(repo, messaging, betService);
     }
 
     @Test
@@ -33,7 +36,7 @@ class MatchServiceImplTest {
         Match toCreate = Match.builder()
                 .homeTeam("A").awayTeam("B").homeScore(0).awayScore(0)
                 .matchTime(LocalDateTime.now()).live(false)
-                .imageUrl("url").league("L").oddsHome(1.0).oddsDraw(2.0).oddsAway(3.0)
+                .oddsHome(1.0).oddsDraw(2.0).oddsAway(3.0)
                 .build();
         Match savedMatch = toCreate.toBuilder().id(100L).build();
         when(repo.save(any(Match.class))).thenReturn(savedMatch);
@@ -102,7 +105,7 @@ class MatchServiceImplTest {
     @Test
     void updateMatch_savesAndSendsMessage() {
         Match toUpdate = Match.builder().id(6L).homeTeam("X").awayTeam("Y").homeScore(1).awayScore(1)
-                .matchTime(LocalDateTime.now()).live(false).imageUrl(null).league("L").oddsHome(1).oddsDraw(1).oddsAway(1)
+                .matchTime(LocalDateTime.now()).live(false).oddsHome(1).oddsDraw(1).oddsAway(1)
                 .build();
         Match updatedMatch = toUpdate.toBuilder().homeScore(9).awayScore(8).build();
         when(repo.save(any(Match.class))).thenReturn(updatedMatch);

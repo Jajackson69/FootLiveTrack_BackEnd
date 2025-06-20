@@ -1,6 +1,6 @@
 package com.footlivetrack.demo.domain;
 
-import com.footlivetrack.demo.entity.IdentityDocumentType;
+import com.footlivetrack.demo.entity.IdentityDocumentTypeEntity;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.With;

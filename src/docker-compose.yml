@@ -2,7 +2,7 @@ version: '3'
 services:
   backend:
     build:
-      context: ./backend  # Path to the backend Dockerfile directory
+      context: ./backend
     ports:
       - "8080:8080"
     networks:
@@ -10,11 +10,24 @@ services:
 
   frontend:
     build:
-      context: ./frontend  # Path to the frontend Dockerfile directory
+      context: ./frontend
     ports:
       - "80:80"
     networks:
       - app-network
+
+  cypress:
+    image: cypress/included:13.6.6
+    depends_on:
+      - frontend
+    networks:
+      - app-network
+    working_dir: /e2e
+    volumes:
+      - ./frontend:/e2e
+    environment:
+      - CYPRESS_baseUrl=http://frontend
+    command: ["npx", "cypress", "run"]
 
 networks:
   app-network:

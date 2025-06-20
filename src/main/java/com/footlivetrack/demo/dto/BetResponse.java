@@ -1,7 +1,5 @@
 package com.footlivetrack.demo.dto;
 
-import com.footlivetrack.demo.entity.Bet.BetStatus;
-import com.footlivetrack.demo.entity.Bet.BetType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,7 +18,11 @@ public class BetResponse {
     private Double amount;
     private Double potentialWinnings;
     private Double odds;
-    private BetType betType;
-    private BetStatus status;
+    private BetTypeDTO betType;
+    private BetStatusDTO status;
     private LocalDateTime placedAt;
+    private Double totalGoalsValue;
+    private String overUnderSelection;
+    private String team; // 'HOME' or 'AWAY' for TOTAL_GOALS_TEAM
+    private String userEmail; // for admin display
 }

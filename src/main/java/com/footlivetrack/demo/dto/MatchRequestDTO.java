@@ -14,9 +14,14 @@ public class MatchRequestDTO {
     private String homeTeam;
     private String awayTeam;
     private LocalDateTime matchTime;
-    private String imageUrl;
     private String league;
     private double oddsHome;
     private double oddsDraw;
     private double oddsAway;
+    private String totalGoalsOddsJson; // JSON string for total goals odds
+    private String totalGoalsPerTeamOddsJson; // JSON string for per-team total goals odds
+    private String status;
+    private int currentMinute;
+    private Integer homeScore;
+    private Integer awayScore;
 }

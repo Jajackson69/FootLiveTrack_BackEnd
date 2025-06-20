@@ -24,7 +24,6 @@ class MatchMapperTest {
                 .awayScore(2)
                 .matchTime(LocalDateTime.of(2025,1,1,12,0))
                 .live(true)
-                .imageUrl("imgUrl")
                 .league("ENG")
                 .oddsHome(1.1)
                 .oddsDraw(2.2)
@@ -43,7 +42,6 @@ class MatchMapperTest {
         assertThat(resultEntity.getAwayScore()).isEqualTo(entity.getAwayScore());
         assertThat(resultEntity.getMatchTime()).isEqualTo(entity.getMatchTime());
         assertThat(resultEntity.isLive()).isEqualTo(entity.isLive());
-        assertThat(resultEntity.getImageUrl()).isEqualTo(entity.getImageUrl());
         assertThat(resultEntity.getLeague()).isEqualTo(entity.getLeague());
         assertThat(resultEntity.getOddsHome()).isEqualTo(entity.getOddsHome());
         assertThat(resultEntity.getOddsDraw()).isEqualTo(entity.getOddsDraw());
@@ -58,7 +56,6 @@ class MatchMapperTest {
                 .homeTeam("X")
                 .awayTeam("Y")
                 .matchTime(time)
-                .imageUrl("u")
                 .league("L1")
                 .oddsHome(5.5)
                 .oddsDraw(6.6)

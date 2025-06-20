@@ -15,11 +15,12 @@ public class MatchEntityMapper {
                 .awayScore(match.getAwayScore())
                 .matchTime(match.getMatchTime())
                 .live(match.isLive())
-                .imageUrl(match.getImageUrl())
                 .league(match.getLeague())
                 .oddsHome(match.getOddsHome())
                 .oddsDraw(match.getOddsDraw())
                 .oddsAway(match.getOddsAway())
+                .status(match.getStatus() != null ? match.getStatus().name() : "UPCOMING")
+                .currentMinute(match.getCurrentMinute())
                 .build();
     }
 
@@ -33,11 +34,12 @@ public class MatchEntityMapper {
                 .awayScore(matchEntity.getAwayScore())
                 .matchTime(matchEntity.getMatchTime())
                 .live(matchEntity.isLive())
-                .imageUrl(matchEntity.getImageUrl())
                 .league(matchEntity.getLeague())
                 .oddsHome(matchEntity.getOddsHome())
                 .oddsDraw(matchEntity.getOddsDraw())
                 .oddsAway(matchEntity.getOddsAway())
+                .status(matchEntity.getStatus() != null ? Match.Status.valueOf(matchEntity.getStatus()) : Match.Status.UPCOMING)
+                .currentMinute(matchEntity.getCurrentMinute())
                 .build();
     }
 }

@@ -6,6 +6,10 @@ import com.footlivetrack.demo.dto.UserResponseDTO;
 import com.footlivetrack.demo.entity.UserEntity;
 import com.footlivetrack.demo.domain.Role;
 import com.footlivetrack.demo.entity.RoleEntity;
+import com.footlivetrack.demo.dto.RoleDTO;
+import com.footlivetrack.demo.domain.IdentityDocumentType;
+import com.footlivetrack.demo.entity.IdentityDocumentTypeEntity;
+import com.footlivetrack.demo.dto.IdentityDocumentTypeDTO;
 
 class UserMapperTest {
     
@@ -18,6 +22,23 @@ class UserMapperTest {
     private static RoleEntity toRoleEntity(Role role) {
         if (role == null) return null;
         return RoleEntity.valueOf(role.name());
+    }
+
+    private static IdentityDocumentType toDomainDocType(IdentityDocumentTypeEntity entityType) {
+        if (entityType == null) return null;
+        return IdentityDocumentType.valueOf(entityType.name());
+    }
+    private static IdentityDocumentTypeEntity toEntityDocType(IdentityDocumentType domainType) {
+        if (domainType == null) return null;
+        return IdentityDocumentTypeEntity.valueOf(domainType.name());
+    }
+    private static IdentityDocumentType toDomainDocTypeDTO(IdentityDocumentTypeDTO dtoType) {
+        if (dtoType == null) return null;
+        return IdentityDocumentType.valueOf(dtoType.name());
+    }
+    private static IdentityDocumentTypeDTO toDtoDocType(IdentityDocumentType domainType) {
+        if (domainType == null) return null;
+        return IdentityDocumentTypeDTO.valueOf(domainType.name());
     }
 
     public static User toDomain(UserEntity entity) {
@@ -43,7 +64,7 @@ class UserMapperTest {
                 .addressLine2(entity.getAddressLine2())
                 .zipCode(entity.getZipCode())
                 .addressVerified(entity.getAddressVerified())
-                .identityDocumentType(entity.getIdentityDocumentType())
+                .identityDocumentType(toDomainDocType(entity.getIdentityDocumentTypeEntity()))
                 .identityDocumentNumber(entity.getIdentityDocumentNumber())
                 .identityDocumentImagePath(entity.getIdentityDocumentImagePath())
                 .build();
@@ -72,7 +93,7 @@ class UserMapperTest {
                 .addressLine2(domain.getAddressLine2())
                 .zipCode(domain.getZipCode())
                 .addressVerified(domain.getAddressVerified())
-                .identityDocumentType(domain.getIdentityDocumentType())
+                .identityDocumentTypeEntity(toEntityDocType(domain.getIdentityDocumentType()))
                 .identityDocumentNumber(domain.getIdentityDocumentNumber())
                 .identityDocumentImagePath(domain.getIdentityDocumentImagePath())
                 .build();
@@ -96,7 +117,7 @@ class UserMapperTest {
                 .addressLine1(dto.getAddressLine1())
                 .addressLine2(dto.getAddressLine2())
                 .zipCode(dto.getZipCode())
-                .identityDocumentType(dto.getIdentityDocumentType())
+                .identityDocumentType(toDomainDocTypeDTO(dto.getIdentityDocumentType()))
                 .identityDocumentNumber(dto.getIdentityDocumentNumber())
                 .build();
     }
@@ -107,7 +128,7 @@ class UserMapperTest {
         dto.setNames(domain.getNames());
         dto.setEmail(domain.getEmail());
         dto.setVerified(domain.getVerified());
-        dto.setRole(domain.getRole());
+        dto.setRole(domain.getRole() != null ? RoleDTO.valueOf(domain.getRole().name()) : null);
         dto.setBalance(domain.getBalance());
         dto.setBirthDate(domain.getBirthDate());
         dto.setCountry(domain.getCountry());
@@ -118,7 +139,7 @@ class UserMapperTest {
         dto.setAddressLine2(domain.getAddressLine2());
         dto.setZipCode(domain.getZipCode());
         dto.setAddressVerified(domain.getAddressVerified());
-        dto.setIdentityDocumentType(domain.getIdentityDocumentType());
+        dto.setIdentityDocumentType(domain.getIdentityDocumentType() != null ? toDtoDocType(domain.getIdentityDocumentType()) : null);
         dto.setIdentityDocumentNumber(domain.getIdentityDocumentNumber());
         return dto;
     }

@@ -1,7 +1,6 @@
 package com.footlivetrack.demo.dto;
 
-import com.footlivetrack.demo.domain.Role;
-import com.footlivetrack.demo.entity.IdentityDocumentType;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -25,7 +24,7 @@ public class ProfileResponseDTO {
     private String hashedPassword;
     private Date registrationDate;
     private Boolean verified;
-    private Role role;
+    private RoleDTO role;
     private double balance;
     
     // Personal information
@@ -44,7 +43,7 @@ public class ProfileResponseDTO {
     private Boolean addressVerified;
     
     // Identity document
-    private IdentityDocumentType identityDocumentType;
+    private IdentityDocumentTypeDTO identityDocumentType;
     private String identityDocumentNumber;
     
     // Helper methods for backward compatibility

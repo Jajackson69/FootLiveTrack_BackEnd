@@ -15,22 +15,21 @@ public class UserProfileMapper {
         if (user == null) {
             return null;
         }
-        
-        return UserProfileDto.builder()
-                .names(user.getNames())
-                .email(user.getEmail())
-                .birthDate(user.getBirthDate())
-                .country(user.getCountry())
-                .city(user.getCity())
-                .phoneCountryCode(user.getPhoneCountryCode())
-                .phoneNumber(user.getPhoneNumber())
-                .addressLine1(user.getAddressLine1())
-                .addressLine2(user.getAddressLine2())
-                .zipCode(user.getZipCode())
-                .balance(user.getBalance())
-                .registrationDate(convertToLocalDate(user.getRegistrationDate()))
-                .role(user.getRole() != null ? user.getRole().name() : "USER")
-                .build();
+        return new UserProfileDto(
+            user.getNames(),
+            user.getEmail(),
+            user.getBirthDate(),
+            user.getCountry(),
+            user.getCity(),
+            user.getPhoneCountryCode(),
+            user.getPhoneNumber(),
+            user.getAddressLine1(),
+            user.getAddressLine2(),
+            user.getZipCode(),
+            user.getBalance(),
+            convertToLocalDate(user.getRegistrationDate()),
+            user.getRole() != null ? user.getRole().name() : "USER"
+        );
     }
     
     private LocalDate convertToLocalDate(Date dateToConvert) {

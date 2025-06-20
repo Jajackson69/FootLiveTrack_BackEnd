@@ -3,12 +3,15 @@ package com.footlivetrack.demo.controller;
 import com.footlivetrack.demo.configuration.CustomUserDetails;
 import com.footlivetrack.demo.dto.BetResponse;
 import com.footlivetrack.demo.dto.PlaceBetRequest;
-import com.footlivetrack.demo.service.BetService;
+import com.footlivetrack.demo.service.interfaces.BetService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/bets")
@@ -35,4 +38,16 @@ public class BetController {
         return ResponseEntity.ok(response);
     }
     
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<BetResponse>> getUserBets(@PathVariable Long userId) {
+        List<BetResponse> bets = betService.getUserBets(userId);
+        return ResponseEntity.ok(bets);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/all")
+    public ResponseEntity<List<BetResponse>> getAllBets() {
+        List<BetResponse> bets = betService.getAllBets();
+        return ResponseEntity.ok(bets);
+    }
 }

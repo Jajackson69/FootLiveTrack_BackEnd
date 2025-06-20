@@ -1,6 +1,5 @@
 package com.footlivetrack.demo.dto;
 
-import com.footlivetrack.demo.entity.IdentityDocumentType;
 import lombok.Data;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotEmpty;
@@ -10,6 +9,8 @@ import jakarta.validation.constraints.Pattern;
 
 import java.time.LocalDate;
 import java.util.List;
+
+import com.footlivetrack.demo.dto.RoleDTO;
 
 @Data
 public class UserRequestDTO {
@@ -54,12 +55,14 @@ public class UserRequestDTO {
     @NotEmpty(message = "ZIP code is required")
     private String zipCode;
     
-    private IdentityDocumentType identityDocumentType;
+    private IdentityDocumentTypeDTO identityDocumentType;
     
     private String identityDocumentNumber;
     
     // Base64 encoded image string for the identity document
     private String identityDocumentImage;
+    
+    private RoleDTO role;
     
     public String getFirstName() {
         if (names == null || names.isEmpty()) {

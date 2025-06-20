@@ -15,11 +15,14 @@ public class MatchMapper {
                 .awayScore(e.getAwayScore())
                 .matchTime(e.getMatchTime())
                 .live(e.isLive())
-                .imageUrl(e.getImageUrl())
                 .league(e.getLeague())
                 .oddsHome(e.getOddsHome())
                 .oddsDraw(e.getOddsDraw())
                 .oddsAway(e.getOddsAway())
+                .totalGoalsOddsJson(e.getTotalGoalsOddsJson())
+                .totalGoalsPerTeamOddsJson(e.getTotalGoalsPerTeamOddsJson())
+                .status(e.getStatus() != null ? Match.Status.valueOf(e.getStatus()) : Match.Status.UPCOMING)
+                .currentMinute(e.getCurrentMinute())
                 .build();
     }
 
@@ -32,11 +35,14 @@ public class MatchMapper {
                 .awayScore(domain.getAwayScore())
                 .matchTime(domain.getMatchTime())
                 .live(domain.isLive())
-                .imageUrl(domain.getImageUrl())
                 .league(domain.getLeague())
                 .oddsHome(domain.getOddsHome())
                 .oddsDraw(domain.getOddsDraw())
                 .oddsAway(domain.getOddsAway())
+                .totalGoalsOddsJson(domain.getTotalGoalsOddsJson())
+                .totalGoalsPerTeamOddsJson(domain.getTotalGoalsPerTeamOddsJson())
+                .status(domain.getStatus() != null ? domain.getStatus().name() : "UPCOMING")
+                .currentMinute(domain.getCurrentMinute())
                 .build();
     }
 
@@ -49,11 +55,14 @@ public class MatchMapper {
                 .awayScore(domain.getAwayScore())
                 .matchTime(domain.getMatchTime())
                 .live(domain.isLive())
-                .imageUrl(domain.getImageUrl())
                 .league(domain.getLeague())
                 .oddsHome(domain.getOddsHome())
                 .oddsDraw(domain.getOddsDraw())
                 .oddsAway(domain.getOddsAway())
+                .totalGoalsOddsJson(domain.getTotalGoalsOddsJson())
+                .totalGoalsPerTeamOddsJson(domain.getTotalGoalsPerTeamOddsJson())
+                .status(domain.getStatus() != null ? domain.getStatus().name() : "UPCOMING")
+                .currentMinute(domain.getCurrentMinute())
                 .build();
     }
 
@@ -65,11 +74,14 @@ public class MatchMapper {
                 .awayScore(0)
                 .matchTime(dto.getMatchTime())
                 .live(false)
-                .imageUrl(dto.getImageUrl())
                 .league(dto.getLeague())
                 .oddsHome(dto.getOddsHome())
                 .oddsDraw(dto.getOddsDraw())
                 .oddsAway(dto.getOddsAway())
+                .totalGoalsOddsJson(dto.getTotalGoalsOddsJson())
+                .totalGoalsPerTeamOddsJson(dto.getTotalGoalsPerTeamOddsJson())
+                .status(dto.getStatus() != null ? Match.Status.valueOf(dto.getStatus()) : Match.Status.UPCOMING)
+                .currentMinute(dto.getCurrentMinute())
                 .build();
     }
 }

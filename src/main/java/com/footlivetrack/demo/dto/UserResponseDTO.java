@@ -1,7 +1,5 @@
 package com.footlivetrack.demo.dto;
 
-import com.footlivetrack.demo.domain.Role;
-import com.footlivetrack.demo.entity.IdentityDocumentType;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -15,7 +13,7 @@ public class UserResponseDTO {
     private List<String> names;
     private String email;
     private Boolean verified;
-    private Role role;
+    private RoleDTO role;
     private double balance;
     
     // Personal information
@@ -34,7 +32,7 @@ public class UserResponseDTO {
     private Boolean addressVerified;
     
     // Identity document
-    private IdentityDocumentType identityDocumentType;
+    private IdentityDocumentTypeDTO identityDocumentType;
     private String identityDocumentNumber;
     
     // Helper methods for backward compatibility

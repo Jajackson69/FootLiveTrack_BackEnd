@@ -48,7 +48,7 @@ public class SecurityConfig {
             .cors(cors -> cors.configurationSource(request -> {
                 var corsConfig = new CorsConfiguration();
                 corsConfig.setAllowedOrigins(List.of("http://localhost:3000"));
-                corsConfig.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+                corsConfig.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
                 corsConfig.setAllowedHeaders(List.of("*"));
                 corsConfig.setAllowCredentials(true);
                 return corsConfig;
@@ -68,6 +68,9 @@ public class SecurityConfig {
             .requestMatchers(HttpMethod.POST, "/api/matches/**").hasRole("ADMIN")
             .requestMatchers(HttpMethod.PUT, "/api/matches/**").hasRole("ADMIN")
             .requestMatchers(HttpMethod.DELETE, "/api/matches/**").hasRole("ADMIN")
+            .requestMatchers(HttpMethod.GET, "/api/leaderboard").permitAll()
+            .requestMatchers("/matches/socket/**").permitAll()
+            .requestMatchers(HttpMethod.PATCH, "/api/matches/**").hasRole("ADMIN")
             .anyRequest().authenticated()
         );
 

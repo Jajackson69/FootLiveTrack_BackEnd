@@ -19,9 +19,12 @@ public class MatchResponseDTO {
     private int awayScore;
     private LocalDateTime matchTime;
     private boolean live;
-    private String imageUrl;
     private String league;
     private double oddsHome;
     private double oddsDraw;
     private double oddsAway;
+    private String totalGoalsOddsJson;
+    private String totalGoalsPerTeamOddsJson;
+    private String status;
+    private int currentMinute;
 }

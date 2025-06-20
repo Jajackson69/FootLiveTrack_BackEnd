@@ -63,7 +63,7 @@ public class UserEntity {
     // Identity document
     @Column(name = "identity_document_type")
     @Enumerated(EnumType.STRING)
-    private IdentityDocumentType identityDocumentType;
+    private IdentityDocumentTypeEntity identityDocumentTypeEntity;
     
     @Column(name = "identity_document_number")
     private String identityDocumentNumber;

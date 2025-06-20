@@ -2,8 +2,10 @@ package com.footlivetrack.demo.repository.mapper;
 
 import com.footlivetrack.demo.domain.Role;
 import com.footlivetrack.demo.domain.User;
+import com.footlivetrack.demo.domain.IdentityDocumentType;
 import com.footlivetrack.demo.entity.RoleEntity;
 import com.footlivetrack.demo.entity.UserEntity;
+import com.footlivetrack.demo.entity.IdentityDocumentTypeEntity;
 
 public class UserEntityMapper {
 
@@ -32,7 +34,7 @@ public class UserEntityMapper {
                 .addressLine2(user.getAddressLine2())
                 .zipCode(user.getZipCode())
                 .addressVerified(user.getAddressVerified())
-                .identityDocumentType(user.getIdentityDocumentType())
+                .identityDocumentTypeEntity(toEntityIdentityDocumentType(user.getIdentityDocumentType()))
                 .identityDocumentNumber(user.getIdentityDocumentNumber())
                 .identityDocumentImagePath(user.getIdentityDocumentImagePath())
                 .firstName(firstName)  // Set firstName explicitly
@@ -63,7 +65,7 @@ public class UserEntityMapper {
                 .addressLine2(entity.getAddressLine2())
                 .zipCode(entity.getZipCode())
                 .addressVerified(entity.getAddressVerified())
-                .identityDocumentType(entity.getIdentityDocumentType())
+                .identityDocumentType(toDomainIdentityDocumentType(entity.getIdentityDocumentTypeEntity()))
                 .identityDocumentNumber(entity.getIdentityDocumentNumber())
                 .identityDocumentImagePath(entity.getIdentityDocumentImagePath())
                 .role(toRole(entity.getRole())); // Convert RoleEntity to Role
@@ -99,5 +101,32 @@ public class UserEntityMapper {
             default:
                 throw new IllegalArgumentException("Unknown Role: " + role);
         }
+    }
+
+    // --- IdentityDocumentType <-> IdentityDocumentTypeEntity ---
+    private static IdentityDocumentTypeEntity toEntityIdentityDocumentType(IdentityDocumentType type) {
+        if (type == null) return null;
+        return switch (type) {
+            case PASSPORT -> IdentityDocumentTypeEntity.PASSPORT;
+            case NATIONAL_ID -> IdentityDocumentTypeEntity.NATIONAL_ID;
+            case DRIVERS_LICENSE -> IdentityDocumentTypeEntity.DRIVERS_LICENSE;
+            case RESIDENCE_PERMIT -> IdentityDocumentTypeEntity.RESIDENCE_PERMIT;
+            case BIRTH_CERTIFICATE -> IdentityDocumentTypeEntity.BIRTH_CERTIFICATE;
+            case OTHER -> IdentityDocumentTypeEntity.OTHER;
+            case NOT_GIVEN -> IdentityDocumentTypeEntity.NOT_GIVEN;
+        };
+    }
+
+    private static IdentityDocumentType toDomainIdentityDocumentType(IdentityDocumentTypeEntity entity) {
+        if (entity == null) return null;
+        return switch (entity) {
+            case PASSPORT -> IdentityDocumentType.PASSPORT;
+            case NATIONAL_ID -> IdentityDocumentType.NATIONAL_ID;
+            case DRIVERS_LICENSE -> IdentityDocumentType.DRIVERS_LICENSE;
+            case RESIDENCE_PERMIT -> IdentityDocumentType.RESIDENCE_PERMIT;
+            case BIRTH_CERTIFICATE -> IdentityDocumentType.BIRTH_CERTIFICATE;
+            case OTHER -> IdentityDocumentType.OTHER;
+            case NOT_GIVEN -> IdentityDocumentType.NOT_GIVEN;
+        };
     }
 }

@@ -3,7 +3,7 @@ package com.footlivetrack.demo.configuration;
 import com.footlivetrack.demo.domain.Role;
 import com.footlivetrack.demo.domain.User;
 import com.footlivetrack.demo.entity.UserEntity;
-import com.footlivetrack.demo.service.mapper.UserMapper;
+import com.footlivetrack.demo.repository.mapper.UserEntityMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -70,7 +70,7 @@ public class CustomUserDetails implements UserDetails {
                 }
             }
             
-            return UserMapper.toDomain(userEntity);
+            return UserEntityMapper.toDomain(userEntity);
         } catch (Exception e) {
             System.err.println("Error in CustomUserDetails.toDomain(): " + e.getMessage());
             e.printStackTrace();

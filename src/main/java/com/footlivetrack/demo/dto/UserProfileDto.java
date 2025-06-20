@@ -23,9 +23,25 @@ public class UserProfileDto {
     private String addressLine1;
     private String addressLine2;
     private String zipCode;
-    private Double balance;
+    private String balance;
     private LocalDate registrationDate;
     private String role;
+    
+    public UserProfileDto(List<String> names, String email, LocalDate birthDate, String country, String city, String phoneCountryCode, String phoneNumber, String addressLine1, String addressLine2, String zipCode, Double balance, LocalDate registrationDate, String role) {
+        this.names = names;
+        this.email = email;
+        this.birthDate = birthDate;
+        this.country = country;
+        this.city = city;
+        this.phoneCountryCode = phoneCountryCode;
+        this.phoneNumber = phoneNumber;
+        this.addressLine1 = addressLine1;
+        this.addressLine2 = addressLine2;
+        this.zipCode = zipCode;
+        this.balance = String.format("%.2f", balance != null ? balance : 0.0);
+        this.registrationDate = registrationDate;
+        this.role = role;
+    }
     
     public String getFullName() {
         if (names == null || names.isEmpty()) {

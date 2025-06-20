@@ -12,12 +12,20 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry config) {
-        config.enableSimpleBroker("/topic"); //receive updates
-        config.setApplicationDestinationPrefixes("/app"); //sends update
+        config.enableSimpleBroker("/topic");
+        config.setApplicationDestinationPrefixes("/app");
     }
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        registry.addEndpoint("/matches/socket").withSockJS();
+        // For matches
+        registry.addEndpoint("/matches/socket")
+                .setAllowedOriginPatterns("*")
+                .withSockJS();
+
+        // For leaderboard
+        registry.addEndpoint("/leaderboard/socket")
+                .setAllowedOriginPatterns("*")
+                .withSockJS();
     }
 }

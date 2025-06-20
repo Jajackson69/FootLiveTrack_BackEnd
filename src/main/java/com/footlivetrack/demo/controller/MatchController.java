@@ -7,6 +7,7 @@ import com.footlivetrack.demo.exception.ErrorResponse;
 import com.footlivetrack.demo.exception.ResourceNotFoundException;
 import com.footlivetrack.demo.exception.ValidationException;
 import com.footlivetrack.demo.service.interfaces.MatchService;
+import com.footlivetrack.demo.service.interfaces.BetService;
 import com.footlivetrack.demo.service.mapper.MatchMapper;
 import com.footlivetrack.demo.validation.MatchValidator;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 @RequiredArgsConstructor
 public class MatchController {
     private final MatchService service;
+    private final BetService betService;
     private final MatchValidator matchValidator;
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -102,12 +104,29 @@ public class MatchController {
             }
             
             Match existingMatch = existingMatchOpt.get();
-            Match toUpdate = MatchMapper.toDomain(dto).toBuilder().id(id).build();
+            // Merge fields: use DTO if present, else keep existing
+            Match toUpdate = existingMatch.toBuilder()
+                .homeTeam(dto.getHomeTeam() != null ? dto.getHomeTeam() : existingMatch.getHomeTeam())
+                .awayTeam(dto.getAwayTeam() != null ? dto.getAwayTeam() : existingMatch.getAwayTeam())
+                .matchTime(dto.getMatchTime() != null ? dto.getMatchTime() : existingMatch.getMatchTime())
+                .league(dto.getLeague() != null ? dto.getLeague() : existingMatch.getLeague())
+                .oddsHome(dto.getOddsHome() != 0 ? dto.getOddsHome() : existingMatch.getOddsHome())
+                .oddsDraw(dto.getOddsDraw() != 0 ? dto.getOddsDraw() : existingMatch.getOddsDraw())
+                .oddsAway(dto.getOddsAway() != 0 ? dto.getOddsAway() : existingMatch.getOddsAway())
+                .status(dto.getStatus() != null ? Match.Status.valueOf(dto.getStatus()) : existingMatch.getStatus())
+                .currentMinute(dto.getCurrentMinute() != 0 ? dto.getCurrentMinute() : existingMatch.getCurrentMinute())
+                .totalGoalsOddsJson(dto.getTotalGoalsOddsJson() != null ? dto.getTotalGoalsOddsJson() : existingMatch.getTotalGoalsOddsJson())
+                .totalGoalsPerTeamOddsJson(dto.getTotalGoalsPerTeamOddsJson() != null ? dto.getTotalGoalsPerTeamOddsJson() : existingMatch.getTotalGoalsPerTeamOddsJson())
+                .build();
             
             // Enhanced validation for updates - checks if anything changed and validates all fields
             matchValidator.validateMatchUpdate(existingMatch, toUpdate);
             
             Match updated = service.updateMatch(toUpdate);
+            // If match is finished (not live), settle bets
+            if (!updated.isLive()) {
+                betService.settleBetsForMatch(id);
+            }
             return ResponseEntity.ok(MatchMapper.toResponseDTO(updated));
         } catch (ValidationException ex) {
             return ResponseEntity.badRequest()

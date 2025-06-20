@@ -19,9 +19,12 @@ public class MatchValidator {
     }
 
     public void validateMatchUpdate(Match existingMatch, Match updatedMatch) {
-        // First perform standard validation
-        validateMatch(updatedMatch);
-        
+        // First perform standard validation (skip match time check for updates)
+        validateTeams(updatedMatch.getHomeTeam(), updatedMatch.getAwayTeam());
+        validateOdds(updatedMatch.getOddsHome(), "Home odds");
+        validateOdds(updatedMatch.getOddsDraw(), "Draw odds");
+        validateOdds(updatedMatch.getOddsAway(), "Away odds");
+        validateLeague(updatedMatch.getLeague());
         // Then check if anything has actually changed
         if (areMatchesEqual(existingMatch, updatedMatch)) {
             throw new ValidationException("No changes detected. The match data is identical to the existing data.");
@@ -35,7 +38,6 @@ public class MatchValidator {
                Objects.equals(match1.getAwayScore(), match2.getAwayScore()) &&
                Objects.equals(match1.getMatchTime(), match2.getMatchTime()) &&
                match1.isLive() == match2.isLive() &&
-               Objects.equals(match1.getImageUrl(), match2.getImageUrl()) &&
                Objects.equals(match1.getLeague(), match2.getLeague()) &&
                Double.compare(match1.getOddsHome(), match2.getOddsHome()) == 0 &&
                Double.compare(match1.getOddsDraw(), match2.getOddsDraw()) == 0 &&
