@@ -1,34 +1,62 @@
 package com.footlivetrack.demo.service;
 
 import com.footlivetrack.demo.domain.PaymentMethod;
+import com.footlivetrack.demo.exception.ResourceNotFoundException;
 import com.footlivetrack.demo.entity.UserEntity;
 import com.footlivetrack.demo.repository.interfaces.PaymentMethodPersistenceRepository;
 import com.footlivetrack.demo.repository.interfaces.UserRepository;
 import com.footlivetrack.demo.service.impl.PaymentMethodServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
 import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-public class PaymentMethodServiceImplTest {
+@ExtendWith(MockitoExtension.class)
+class PaymentMethodServiceImplTest {
+    @Mock
     private PaymentMethodPersistenceRepository paymentRepo;
+    
+    @Mock
     private UserRepository userRepo;
+    
+    @InjectMocks
     private PaymentMethodServiceImpl service;
 
-    @BeforeEach
-    void setUp() {
-        paymentRepo = mock(PaymentMethodPersistenceRepository.class);
-        userRepo = mock(UserRepository.class);
-        service = new PaymentMethodServiceImpl(paymentRepo, userRepo);
-        UserEntity userEntity = UserEntity.builder().id(1L).build();
-        when(userRepo.findById(1L)).thenReturn(Optional.of(userEntity));
+    @Test
+    void findByUserId_WhenUserExists_ReturnsPaymentMethods() {
+        // Arrange
+        Long userId = 1L;
+        when(userRepo.existsById(userId)).thenReturn(true);
+        when(paymentRepo.findByUserId(userId)).thenReturn(Collections.emptyList());
+
+        // Act
+        List<PaymentMethod> result = service.findByUserId(userId);
+
+        // Assert
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+        verify(userRepo).existsById(userId);
+        verify(paymentRepo).findByUserId(userId);
     }
 
     @Test
-    void findByUserIdReturnsList() {
-        when(paymentRepo.findByUserId(1L)).thenReturn(Collections.emptyList());
-        assertNotNull(service.findByUserId(1L));
+    void findByUserId_WhenUserDoesNotExist_ThrowsException() {
+        // Arrange
+        Long userId = 99L;
+        when(userRepo.existsById(userId)).thenReturn(false);
+
+        // Act & Assert
+        assertThrows(ResourceNotFoundException.class, () -> service.findByUserId(userId));
+        verify(userRepo).existsById(userId);
+        verify(paymentRepo, never()).findByUserId(anyLong());
     }
 }

@@ -1,1 +1,0 @@
-import styles from '../pages/LeaderboardPage.module.css'; 
