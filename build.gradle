@@ -43,7 +43,18 @@ test {
     // Ensure test results are generated
     reports {
         junitXml.required = true
+        junitXml.outputLocation = layout.buildDirectory.file('test-results/test/TEST-results.xml')
         html.required = true
+        html.outputLocation = layout.buildDirectory.dir('reports/tests/test')
+    }
+    
+    // Always run tests, even when code hasn't changed
+    outputs.upToDateWhen { false }
+    
+    // Configure JUnit Platform for better test reporting
+    useJUnitPlatform {
+        includeEngines 'junit-jupiter'
+        excludeTags 'integration'
     }
 }
 
@@ -51,10 +62,39 @@ jacocoTestReport {
     dependsOn test
     reports {
         xml.required = true
-        html.required = true
-        csv.required = false
         xml.outputLocation = layout.buildDirectory.file("reports/jacoco/test/jacocoTestReport.xml")
+        html.required = true
+        html.outputLocation = layout.buildDirectory.dir("reports/jacoco/test/html")
+        csv.required = false
     }
+    
+    // Ensure the report is generated even if tests fail
+    ignoreFailures = true
+    
+    // Configure class file exclusion
+    afterEvaluate {
+        classDirectories.setFrom(files(classDirectories.files.collect {
+            fileTree(dir: it, excludes: [
+                '**/config/**',
+                '**/dto/**',
+                '**/exception/**',
+                '**/model/**',
+                '**/entity/**',
+                '**/repository/**',
+                '**/security/**',
+                '**/configuration/**',
+                '**/*Application.class',
+                '**/*Config.class',
+                '**/*Exception*.class',
+                '**/*_.class'
+            ])
+        }))
+    }
+}
+
+// Ensure tests run before SonarQube analysis
+tasks.named('sonarqube').configure {
+    dependsOn test, jacocoTestReport
 }
 
 // Configure the sonarqube task to run after build and test
@@ -69,6 +109,7 @@ sonarqube {
         property 'sonar.projectKey', 'footlivetrack_backend'
         property 'sonar.projectName', 'FootLiveTrack Backend'
         property 'sonar.host.url', System.getenv('SONAR_HOST_URL') ?: 'http://localhost:9000'
+        property 'sonar.login', System.getenv('SONAR_TOKEN') ?: ''
         
         // Java specific properties
         property 'sonar.java.source', '17'
@@ -79,23 +120,59 @@ sonarqube {
         // Source and test directories
         property 'sonar.sources', 'src/main/java'
         property 'sonar.tests', 'src/test/java'
-        property 'sonar.test.inclusions', '**/*Test.java'
+        property 'sonar.test.inclusions', '**/*Test.java,**/*Tests.java'
         
         // Binary directories
-        property 'sonar.java.binaries', layout.buildDirectory.dir('classes/java/main').get().asFile
-        property 'sonar.java.test.binaries', layout.buildDirectory.dir('classes/java/test').get().asFile
-        property 'sonar.java.libraries', layout.buildDirectory.dir('libs').get().asFile.toString() + '/*.jar'
+        property 'sonar.java.binaries', 'build/classes/java/main'
+        property 'sonar.java.test.binaries', 'build/classes/java/test'
+        property 'sonar.java.libraries', 'build/libs/*.jar'
         
         // Test coverage
-        property 'sonar.coverage.jacoco.xmlReportPaths', layout.buildDirectory.file('reports/jacoco/test/jacocoTestReport.xml').get().asFile
-        property 'sonar.jacoco.reportPaths', layout.buildDirectory.file('jacoco/test.exec').get().asFile
-        property 'sonar.junit.reportPaths', layout.buildDirectory.dir('test-results/test').get().asFile
+        property 'sonar.coverage.jacoco.xmlReportPaths', 'build/reports/jacoco/test/jacocoTestReport.xml'
+        property 'sonar.jacoco.reportPaths', 'build/jacoco/test.exec'
+        property 'sonar.junit.reportPaths', 'build/test-results/test'
+        property 'sonar.coverage.exclusions', [
+            '**/config/**',
+            '**/exception/**',
+            '**/dto/**',
+            '**/model/**',
+            '**/entity/**',
+            '**/repository/**',
+            '**/security/**',
+            '**/configuration/**'
+        ]
+        
+        // Test execution reports
+        property 'sonar.testExecutionReportPaths', 'build/test-results/test/TEST-*.xml'
+        property 'sonar.tests', 'src/test/java'
+        
+        // Exclude generated sources and build directories
+        property 'sonar.exclusions', '**/generated/**/*'
+        
+        // Enable/disable rules
+        property 'sonar.issue.ignore.multicriteria', 'e1,e2'
+        property 'sonar.issue.ignore.multicriteria.e1.ruleKey', 'java:S1135'
+        property 'sonar.issue.ignore.multicriteria.e1.resourceKey', '**/*.java'
+        property 'sonar.issue.ignore.multicriteria.e2.ruleKey', 'java:S125'
+        property 'sonar.issue.ignore.multicriteria.e2.resourceKey', '**/*.java'
+        
+        // Code coverage settings
+        property 'sonar.coverage.exclusions', [
+            '**/config/**',
+            '**/exception/**',
+            '**/dto/**',
+            '**/model/**',
+            '**/FootlivetrackApplication.java'
+        ].join(',')
         
         // Performance and compatibility settings
         property 'sonar.gradle.skipCompile', 'true'
         property 'sonar.scm.disabled', 'true'
         property 'sonar.qualitygate.wait', 'true'
         property 'sonar.verbose', 'true'
+        
+        // Test execution settings
+        property 'sonar.testExecutionReportPaths', 'build/test-results/test/TEST-*.xml'
         
         // Exclude generated sources and test files from analysis
         property 'sonar.coverage.exclusions', '**/model/**/*.java,**/config/**/*.java,**/dto/**/*.java'

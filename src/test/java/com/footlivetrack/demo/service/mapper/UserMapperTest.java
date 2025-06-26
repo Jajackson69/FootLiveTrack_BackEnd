@@ -12,13 +12,13 @@ import com.footlivetrack.demo.entity.IdentityDocumentTypeEntity;
 import com.footlivetrack.demo.dto.IdentityDocumentTypeDTO;
 
 class UserMapperTest {
-    
+
     // Helper methods for Role conversion
     private static Role toRole(RoleEntity roleEntity) {
         if (roleEntity == null) return null;
         return Role.valueOf(roleEntity.name());
     }
-    
+
     private static RoleEntity toRoleEntity(Role role) {
         if (role == null) return null;
         return RoleEntity.valueOf(role.name());
