@@ -21,6 +21,12 @@ public class PaymentMethodServiceImpl implements PaymentMethodService {
 
     @Override
     public void save(PaymentMethod paymentMethod) {
+        if (paymentMethod == null || paymentMethod.getUserId() == null) {
+            throw new IllegalArgumentException("Payment method and user ID must not be null");
+        }
+        if (!userExists(paymentMethod.getUserId())) {
+            throw new ResourceNotFoundException("User", "id", paymentMethod.getUserId());
+        }
         paymentMethodPersistenceRepository.save(paymentMethod);
     }
 
