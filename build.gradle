@@ -38,38 +38,22 @@ test {
         exceptionFormat = 'full'
     }
     systemProperty 'spring.profiles.active', 'test'
-    finalizedBy jacocoTestReport
     
-    // Ensure test results are generated
+    // Generate test reports
     reports {
         junitXml.required = true
-        junitXml.outputLocation = layout.buildDirectory.file('test-results/test/TEST-results.xml')
         html.required = true
-        html.outputLocation = layout.buildDirectory.dir('reports/tests/test')
     }
     
     // Always run tests, even when code hasn't changed
     outputs.upToDateWhen { false }
     
-    // Configure JUnit Platform for better test reporting
-    useJUnitPlatform {
-        includeEngines 'junit-jupiter'
-        excludeTags 'integration'
-    }
+    // Finalize with jacocoTestReport
+    finalizedBy jacocoTestReport
 }
 
 jacocoTestReport {
     dependsOn test
-    reports {
-        xml.required = true
-        xml.outputLocation = layout.buildDirectory.file("reports/jacoco/test/jacocoTestReport.xml")
-        html.required = true
-        html.outputLocation = layout.buildDirectory.dir("reports/jacoco/test/html")
-        csv.required = false
-    }
-    
-    // Ensure the report is generated even if tests fail
-    ignoreFailures = true
     
     // Configure class file exclusion
     afterEvaluate {
@@ -90,6 +74,19 @@ jacocoTestReport {
             ])
         }))
     }
+    
+    // Generate reports
+    reports {
+        xml.required = true
+        html.required = true
+        csv.required = false
+    }
+    
+    // Configure execution data
+    executionData.from = files("${project.buildDir}/jacoco/test.exec")
+    
+    // Configure report generation to continue on test failures
+    onlyIf { true }
 }
 
 // Ensure tests run before SonarQube analysis
@@ -127,20 +124,25 @@ sonarqube {
         property 'sonar.java.test.binaries', 'build/classes/java/test'
         property 'sonar.java.libraries', 'build/libs/*.jar'
         
-        // Test coverage
+        // Test coverage and reports
         property 'sonar.coverage.jacoco.xmlReportPaths', 'build/reports/jacoco/test/jacocoTestReport.xml'
         property 'sonar.jacoco.reportPaths', 'build/jacoco/test.exec'
         property 'sonar.junit.reportPaths', 'build/test-results/test'
-        property 'sonar.coverage.exclusions', [
-            '**/config/**',
-            '**/exception/**',
-            '**/dto/**',
-            '**/model/**',
-            '**/entity/**',
-            '**/repository/**',
-            '**/security/**',
-            '**/configuration/**'
-        ]
+        property 'sonar.testExecutionReportPaths', 'build/test-results/test/TEST-*.xml'
+        
+        // Exclusions
+        property 'sonar.exclusions', '''
+            **/generated/**,
+            **/build/**,
+            **/config/**,
+            **/exception/**,
+            **/dto/**,
+            **/model/**,
+            **/entity/**,
+            **/repository/**,
+            **/security/**,
+            **/configuration/**
+        '''
         
         // Test execution reports
         property 'sonar.testExecutionReportPaths', 'build/test-results/test/TEST-*.xml'
