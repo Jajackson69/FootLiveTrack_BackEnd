@@ -1,1 +1,4 @@
+// Enable configuration cache
+enableFeaturePreview('STABLE_CONFIGURATION_CACHE')
+
 rootProject.name = 'footlivetrack'
