@@ -87,7 +87,7 @@ public class MatchServiceImpl implements MatchService {
         Match updatedMatch = handleUpcomingMatch(match, now);
         if (updatedMatch != null) return updatedMatch;
 
-        updatedMatch = handleLiveMatch(match, now);
+        updatedMatch = handleLiveMatch(match);
         if (updatedMatch != null) return updatedMatch;
 
         return handleHalftimeMatch(match, now);
@@ -104,7 +104,7 @@ public class MatchServiceImpl implements MatchService {
         return null;
     }
 
-    private Match handleLiveMatch(Match match, LocalDateTime now) {
+    private Match handleLiveMatch(Match match) {
         if (match.getStatus() != Match.Status.LIVE) {
             return null;
         }
