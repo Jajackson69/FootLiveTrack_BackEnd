@@ -97,37 +97,8 @@ public class MatchController {
             @PathVariable Long id,
             @RequestBody MatchRequestDTO dto) {
         try {
-            // Check if match exists
-            java.util.Optional<Match> existingMatchOpt = service.getMatchById(id);
-            if (existingMatchOpt.isEmpty()) {
-                throw new ResourceNotFoundException("Match", "id", id);
-            }
-            
-            Match existingMatch = existingMatchOpt.get();
-            // Merge fields: use DTO if present, else keep existing
-            Match toUpdate = existingMatch.toBuilder()
-                .homeTeam(dto.getHomeTeam() != null ? dto.getHomeTeam() : existingMatch.getHomeTeam())
-                .awayTeam(dto.getAwayTeam() != null ? dto.getAwayTeam() : existingMatch.getAwayTeam())
-                .matchTime(dto.getMatchTime() != null ? dto.getMatchTime() : existingMatch.getMatchTime())
-                .league(dto.getLeague() != null ? dto.getLeague() : existingMatch.getLeague())
-                .oddsHome(dto.getOddsHome() != 0 ? dto.getOddsHome() : existingMatch.getOddsHome())
-                .oddsDraw(dto.getOddsDraw() != 0 ? dto.getOddsDraw() : existingMatch.getOddsDraw())
-                .oddsAway(dto.getOddsAway() != 0 ? dto.getOddsAway() : existingMatch.getOddsAway())
-                .status(dto.getStatus() != null ? Match.Status.valueOf(dto.getStatus()) : existingMatch.getStatus())
-                .currentMinute(dto.getCurrentMinute() != 0 ? dto.getCurrentMinute() : existingMatch.getCurrentMinute())
-                .totalGoalsOddsJson(dto.getTotalGoalsOddsJson() != null ? dto.getTotalGoalsOddsJson() : existingMatch.getTotalGoalsOddsJson())
-                .totalGoalsPerTeamOddsJson(dto.getTotalGoalsPerTeamOddsJson() != null ? dto.getTotalGoalsPerTeamOddsJson() : existingMatch.getTotalGoalsPerTeamOddsJson())
-                .build();
-            
-            // Enhanced validation for updates - checks if anything changed and validates all fields
-            matchValidator.validateMatchUpdate(existingMatch, toUpdate);
-            
-            Match updated = service.updateMatch(toUpdate);
-            // If match is finished (not live), settle bets
-            if (!updated.isLive()) {
-                betService.settleBetsForMatch(id);
-            }
-            return ResponseEntity.ok(MatchMapper.toResponseDTO(updated));
+            Match updatedMatch = updateMatch(id, dto);
+            return ResponseEntity.ok(MatchMapper.toResponseDTO(updatedMatch));
         } catch (ValidationException ex) {
             return ResponseEntity.badRequest()
                 .body(new ErrorResponse(HttpStatus.BAD_REQUEST.value(), ex.getMessage()));
@@ -136,8 +107,57 @@ public class MatchController {
                 .body(new ErrorResponse(HttpStatus.NOT_FOUND.value(), ex.getMessage()));
         } catch (Exception ex) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(new ErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR.value(), "Failed to update match: " + ex.getMessage()));
+                .body(new ErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR.value(), 
+                    "Failed to update match: " + ex.getMessage()));
         }
+    }
+
+    private Match updateMatch(Long id, MatchRequestDTO dto) {
+        Match existingMatch = service.getMatchById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Match", "id", id));
+        
+        Match toUpdate = updateMatchFromDto(dto, existingMatch);
+        matchValidator.validateMatchUpdate(existingMatch, toUpdate);
+        
+        Match updated = service.updateMatch(toUpdate);
+        
+        if (!updated.isLive()) {
+            betService.settleBetsForMatch(id);
+        }
+        
+        return updated;
+    }
+    
+    private Match updateMatchFromDto(MatchRequestDTO dto, Match existingMatch) {
+        return existingMatch.toBuilder()
+            .homeTeam(getUpdatedValue(dto.getHomeTeam(), existingMatch.getHomeTeam()))
+            .awayTeam(getUpdatedValue(dto.getAwayTeam(), existingMatch.getAwayTeam()))
+            .matchTime(getUpdatedValue(dto.getMatchTime(), existingMatch.getMatchTime()))
+            .league(getUpdatedValue(dto.getLeague(), existingMatch.getLeague()))
+            .oddsHome(getUpdatedOdds(dto.getOddsHome(), existingMatch.getOddsHome()))
+            .oddsDraw(getUpdatedOdds(dto.getOddsDraw(), existingMatch.getOddsDraw()))
+            .oddsAway(getUpdatedOdds(dto.getOddsAway(), existingMatch.getOddsAway()))
+            .status(getUpdatedStatus(dto.getStatus(), existingMatch.getStatus()))
+            .currentMinute(getUpdatedCurrentMinute(dto.getCurrentMinute(), existingMatch.getCurrentMinute()))
+            .totalGoalsOddsJson(getUpdatedValue(dto.getTotalGoalsOddsJson(), existingMatch.getTotalGoalsOddsJson()))
+            .totalGoalsPerTeamOddsJson(getUpdatedValue(dto.getTotalGoalsPerTeamOddsJson(), existingMatch.getTotalGoalsPerTeamOddsJson()))
+            .build();
+    }
+    
+    private <T> T getUpdatedValue(T newValue, T existingValue) {
+        return newValue != null ? newValue : existingValue;
+    }
+    
+    private double getUpdatedOdds(double newOdds, double existingOdds) {
+        return newOdds != 0 ? newOdds : existingOdds;
+    }
+    
+    private Match.Status getUpdatedStatus(String statusStr, Match.Status existingStatus) {
+        return statusStr != null ? Match.Status.valueOf(statusStr) : existingStatus;
+    }
+    
+    private int getUpdatedCurrentMinute(int newMinute, int existingMinute) {
+        return newMinute != 0 ? newMinute : existingMinute;
     }
 
     @PreAuthorize("hasRole('ADMIN')")

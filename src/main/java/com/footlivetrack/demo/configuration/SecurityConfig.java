@@ -20,6 +20,9 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableWebSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
+    private static final String API_MATCHES_PATH = "/api/matches/**";
+    private static final String ROLE_ADMIN = "ADMIN";
+    
 
     private final CustomUserDetailsService customUserDetailsService;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
@@ -61,16 +64,16 @@ public class SecurityConfig {
         http.authorizeHttpRequests(auth -> auth
             .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
             .requestMatchers("/users/register", "/users/verify/**", "/users/login").permitAll()
-            .requestMatchers(HttpMethod.GET, "/api/matches/**").permitAll()
+            .requestMatchers(HttpMethod.GET, API_MATCHES_PATH).permitAll()
             .requestMatchers("/api/football/**").permitAll()
             .requestMatchers("/users/me").authenticated()
             .requestMatchers("/users/profile").authenticated()
-            .requestMatchers(HttpMethod.POST, "/api/matches/**").hasRole("ADMIN")
-            .requestMatchers(HttpMethod.PUT, "/api/matches/**").hasRole("ADMIN")
-            .requestMatchers(HttpMethod.DELETE, "/api/matches/**").hasRole("ADMIN")
+            .requestMatchers(HttpMethod.POST, API_MATCHES_PATH).hasRole(ROLE_ADMIN)
+            .requestMatchers(HttpMethod.PUT, API_MATCHES_PATH).hasRole(ROLE_ADMIN)
+            .requestMatchers(HttpMethod.DELETE, API_MATCHES_PATH).hasRole(ROLE_ADMIN)
             .requestMatchers(HttpMethod.GET, "/api/leaderboard").permitAll()
             .requestMatchers("/matches/socket/**").permitAll()
-            .requestMatchers(HttpMethod.PATCH, "/api/matches/**").hasRole("ADMIN")
+            .requestMatchers(HttpMethod.PATCH, API_MATCHES_PATH).hasRole(ROLE_ADMIN)
             .anyRequest().authenticated()
         );
 

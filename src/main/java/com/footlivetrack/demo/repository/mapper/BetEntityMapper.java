@@ -11,6 +11,10 @@ import com.footlivetrack.demo.entity.BetStatusEntity;
 
 public class BetEntityMapper {
 
+    private BetEntityMapper() {
+        throw new IllegalStateException("Utility class");
+    }
+
     public static Bet toDomain(BetEntity entity) {
         if (entity == null) return null;
 

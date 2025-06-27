@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Repository
 @RequiredArgsConstructor
@@ -23,6 +22,6 @@ public class LeaderboardPersistenceRepositoryImpl implements LeaderboardPersiste
                 .findAllByOrderByTotalWinningsDesc(PageRequest.of(0, limit));
         return entities.stream()
                 .map(LeaderboardEntityMapper::toDomain)
-                .collect(Collectors.toList());
+                .toList();
     }
 }
