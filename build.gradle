@@ -63,50 +63,70 @@ tasks.named('sonar') {
 
 sonarqube {
     properties {
+        // Skip implicit compilation (required for SonarQube 5.x)
+        property 'sonar.gradle.skipCompile', 'true'
+
+        // Project identification
         property 'sonar.projectKey', 'footlivetrack_backend'
         property 'sonar.projectName', 'FootLiveTrack Backend'
         property 'sonar.host.url', System.getenv('SONAR_HOST_URL') ?: 'http://localhost:9000'
-        property 'sonar.login', System.getenv('SONAR_TOKEN') ?: 'sqp_dfb9fb67fccddf4846f0c60688f20144c5f9ea05'
 
+        // Java specific properties
+        property 'sonar.java.source', '17'
+        property 'sonar.java.target', '17'
+        property 'sonar.sourceEncoding', 'UTF-8'
+        property 'sonar.java.coveragePlugin', 'jacoco'
+
+        // Source and test directories
         property 'sonar.sources', 'src/main/java'
         property 'sonar.tests', 'src/test/java'
         property 'sonar.test.inclusions', '**/*Test.java,**/*Tests.java'
+
+        // Binary directories - simplified paths
         property 'sonar.java.binaries', "${layout.buildDirectory.get()}/classes/java/main"
         property 'sonar.java.test.binaries', "${layout.buildDirectory.get()}/classes/java/test"
 
-        property 'sonar.java.coveragePlugin', 'jacoco'
+        // Libraries - use a simpler approach to avoid Windows path issues
+        property 'sonar.java.libraries', "${layout.buildDirectory.get()}/libs"
+
+        // Test coverage reports
         property 'sonar.coverage.jacoco.xmlReportPaths', "${layout.buildDirectory.get()}/reports/jacoco/test/jacocoTestReport.xml"
         property 'sonar.junit.reportPaths', "${layout.buildDirectory.get()}/test-results/test"
 
-        // Coverage control
-        property 'sonar.coverage.inclusions', 'src/main/java/com/individualtrack/rentingapp/business/**/*.java'
+        // Quality gate settings - make it less strict for initial setup
+        property 'sonar.qualitygate.wait', 'false'  // Don't fail build on quality gate
+
+        // Coverage settings - lower thresholds for initial setup
         property 'sonar.coverage.exclusions', [
-                '**/controller/**',
-                '**/repository/**',
-                '**/config/**',
-                '**/dto/**',
-                '**/mappers/**',
-                '**/entity/**',
-                '**/model/**',
+                '**/model/**/*.java',
+                '**/config/**/*.java',
+                '**/dto/**/*.java',
+                '**/entity/**/*.java',
                 '**/*Application.java',
-                '**/exception/**'
+                '**/exception/**/*.java'
         ].join(',')
 
+        // Exclude from duplication detection
+        property 'sonar.cpd.exclusions', [
+                '**/model/**/*.java',
+                '**/dto/**/*.java',
+                '**/entity/**/*.java'
+        ].join(',')
+
+        // Additional exclusions to reduce noise
         property 'sonar.exclusions', [
                 '**/target/**',
                 '**/build/**',
                 '**/*Application.java'
         ].join(',')
 
-        property 'sonar.qualitygate.wait', 'false'
-        property 'sonar.sourceEncoding', 'UTF-8'
-        property 'sonar.java.source', '17'
-        property 'sonar.java.target', '17'
+        // SCM settings
         property 'sonar.scm.disabled', 'true'
+
+        // Logging
         property 'sonar.verbose', 'true'
     }
 }
-
 
 dependencies {
     // Spring Boot Starters
