@@ -3,8 +3,10 @@ package com.footlivetrack.demo.dto;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.DecimalMin;
+import lombok.Builder;
 import lombok.Data;
 
+@Builder
 @Data
 public class PlaceBetRequest {
     @NotNull(message = "Match ID is required")

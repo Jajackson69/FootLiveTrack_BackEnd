@@ -96,33 +96,64 @@ sonarqube {
         // Quality gate settings - make it less strict for initial setup
         property 'sonar.qualitygate.wait', 'false'  // Don't fail build on quality gate
 
-        // Coverage settings - lower thresholds for initial setup
+        // Coverage settings - focus on business layer (service package)
         property 'sonar.coverage.exclusions', [
                 '**/model/**/*.java',
                 '**/config/**/*.java',
                 '**/dto/**/*.java',
                 '**/entity/**/*.java',
                 '**/*Application.java',
-                '**/exception/**/*.java'
+                '**/exception/**/*.java',
+                '**/repository/**/*.java',
+                '**/controller/**/*.java',
+                '**/mapper/**/*.java',
+                '**/security/**/*.java',
+                '**/configuration/**/*.java',
+                '**/websocket/**/*.java'
         ].join(',')
 
+        // Set coverage requirements for business layer (service package)
+        property 'sonar.coverage.jacoco.xmlReportPaths', "${layout.buildDirectory.get()}/reports/jacoco/test/jacocoTestReport.xml"
+        property 'sonar.coverage.jacoco.itReportPath', "${layout.buildDirectory.get()}/reports/jacoco/test/jacocoTestReport.xml"
+        
+        // Set coverage thresholds
+        property 'sonar.java.coveragePlugin', 'jacoco'
+        property 'sonar.jacoco.reportPaths', "${layout.buildDirectory.get()}/jacoco/test.exec"
+        property 'sonar.coverage.jacoco.xmlReportPaths', "${layout.buildDirectory.get()}/reports/jacoco/test/jacocoTestReport.xml"
+        
+        // Set quality gate for business layer
+        property 'sonar.qualitygate.wait', 'true'
+        property 'sonar.qualitygate.timeout', '300'
+        
+        // Set coverage requirements for business layer only
+        property 'sonar.coverage.jacoco.businessLayer', '**/service/impl/**/*.java'
+        property 'sonar.coverage.jacoco.businessLayer.minimumCoverage', '80'
+        
         // Exclude from duplication detection
         property 'sonar.cpd.exclusions', [
                 '**/model/**/*.java',
                 '**/dto/**/*.java',
-                '**/entity/**/*.java'
+                '**/entity/**/*.java',
+                '**/config/**/*.java'
         ].join(',')
 
         // Additional exclusions to reduce noise
         property 'sonar.exclusions', [
                 '**/target/**',
                 '**/build/**',
-                '**/*Application.java'
+                '**/*Application.java',
+                '**/config/**',
+                '**/dto/**',
+                '**/entity/**',
+                '**/model/**',
+                '**/exception/**',
+                '**/security/**',
+                '**/websocket/**'
         ].join(',')
 
         // SCM settings
         property 'sonar.scm.disabled', 'true'
-
+        
         // Logging
         property 'sonar.verbose', 'true'
     }

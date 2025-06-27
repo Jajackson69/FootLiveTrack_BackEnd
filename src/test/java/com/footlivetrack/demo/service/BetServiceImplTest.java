@@ -41,7 +41,7 @@ class BetServiceImplTest {
         match.setOddsDraw(3.5);
         when(userRepo.findById(1L)).thenReturn(Optional.of(user));
         when(matchRepo.findById(1L)).thenReturn(Optional.of(match));
-        PlaceBetRequest req = new PlaceBetRequest();
+        PlaceBetRequest req = PlaceBetRequest.builder().build();
         req.setMatchId(1L);
         req.setBetType(BetTypeDTO.HOME_WIN);
         req.setAmount(10.0);
