@@ -29,6 +29,11 @@ import org.slf4j.LoggerFactory;
 public class BetServiceImpl implements BetService {
 
     private static final Logger logger = LoggerFactory.getLogger(BetServiceImpl.class);
+    private static final String OVER = "OVER";
+    private static final String UNDER = "UNDER";
+    private static final String HOME = "HOME";
+    private static final String AWAY = "AWAY";
+    
     private final BetPersistenceRepository betPersistenceRepository;
     private final UserPersistenceRepository userPersistenceRepository;
     private final MatchRepository matchRepository; // Only for odds and match name
@@ -52,7 +57,7 @@ public class BetServiceImpl implements BetService {
             if (request.getTotalGoalsValue() == null || request.getOverUnderSelection() == null) {
                 throw new IllegalArgumentException("totalGoalsValue and overUnderSelection are required for TOTAL_GOALS bets");
             }
-            if (!request.getOverUnderSelection().equalsIgnoreCase("OVER") && !request.getOverUnderSelection().equalsIgnoreCase("UNDER")) {
+            if (!request.getOverUnderSelection().equalsIgnoreCase(OVER) && !request.getOverUnderSelection().equalsIgnoreCase(UNDER)) {
                 throw new IllegalArgumentException("overUnderSelection must be 'OVER' or 'UNDER'");
             }
         }
@@ -64,7 +69,7 @@ public class BetServiceImpl implements BetService {
             if (!request.getOverUnderSelection().equalsIgnoreCase("OVER") && !request.getOverUnderSelection().equalsIgnoreCase("UNDER")) {
                 throw new IllegalArgumentException("overUnderSelection must be 'OVER' or 'UNDER'");
             }
-            if (!request.getTeam().equalsIgnoreCase("HOME") && !request.getTeam().equalsIgnoreCase("AWAY")) {
+            if (!request.getTeam().equalsIgnoreCase(HOME) && !request.getTeam().equalsIgnoreCase(AWAY)) {
                 throw new IllegalArgumentException("team must be 'HOME' or 'AWAY'");
             }
         }
@@ -163,18 +168,18 @@ public class BetServiceImpl implements BetService {
                 case AWAY_WIN -> won = awayScore > homeScore;
                 case DRAW -> won = homeScore == awayScore;
                 case TOTAL_GOALS -> {
-                    double total = homeScore + awayScore;
-                    if ("OVER".equalsIgnoreCase(bet.getOverUnderSelection())) {
+                    double total = (double)homeScore + awayScore;
+                    if (OVER.equalsIgnoreCase(bet.getOverUnderSelection())) {
                         won = total > bet.getTotalGoalsValue();
-                    } else if ("UNDER".equalsIgnoreCase(bet.getOverUnderSelection())) {
+                    } else if (UNDER.equalsIgnoreCase(bet.getOverUnderSelection())) {
                         won = total < bet.getTotalGoalsValue();
                     }
                 }
                 case TOTAL_GOALS_TEAM -> {
-                    int teamScore = "HOME".equalsIgnoreCase(bet.getTeam()) ? homeScore : awayScore;
-                    if ("OVER".equalsIgnoreCase(bet.getOverUnderSelection())) {
+                    int teamScore = HOME.equalsIgnoreCase(bet.getTeam()) ? homeScore : awayScore;
+                    if (OVER.equalsIgnoreCase(bet.getOverUnderSelection())) {
                         won = teamScore > bet.getTotalGoalsValue();
-                    } else if ("UNDER".equalsIgnoreCase(bet.getOverUnderSelection())) {
+                    } else if (UNDER.equalsIgnoreCase(bet.getOverUnderSelection())) {
                         won = teamScore < bet.getTotalGoalsValue();
                     }
                 }

@@ -1,7 +1,6 @@
 // service/interfaces/BetService.java
 package com.footlivetrack.demo.service.interfaces;
 
-import com.footlivetrack.demo.domain.Bet;
 import com.footlivetrack.demo.dto.BetResponse;
 import com.footlivetrack.demo.dto.PlaceBetRequest;
 import java.util.List;

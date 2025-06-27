@@ -12,6 +12,10 @@ import java.time.LocalDateTime;
 
 public class BetMapper {
 
+    private BetMapper() {
+        throw new IllegalStateException("Utility class");
+    }
+
     public static BetResponse toResponse(Bet bet, String matchName) {
         if (bet == null) {
             return null;

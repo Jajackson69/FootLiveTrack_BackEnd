@@ -6,6 +6,10 @@ import com.footlivetrack.demo.entity.LeaderboardEntryEntity;
 
 public class LeaderboardMapper {
 
+    private LeaderboardMapper() {
+        throw new IllegalStateException("Utility class");
+    }
+
     public static LeaderboardEntryDTO toDto(LeaderboardEntry domain) {
         if (domain == null) {
             return null;

@@ -8,7 +8,6 @@ import com.footlivetrack.demo.dto.UserResponseDTO;
 import com.footlivetrack.demo.dto.UserRequestDTO;
 import com.footlivetrack.demo.dto.RoleDTO;
 import com.footlivetrack.demo.dto.IdentityDocumentTypeDTO;
-import com.footlivetrack.demo.entity.IdentityDocumentTypeEntity;
 
 public class UserMapper {
 
@@ -133,19 +132,6 @@ public class UserMapper {
         };
     }
 
-    private static IdentityDocumentType toIdentityDocumentType(IdentityDocumentTypeDTO dto) {
-        if (dto == null) return null;
-        return switch (dto) {
-            case PASSPORT -> IdentityDocumentType.PASSPORT;
-            case NATIONAL_ID -> IdentityDocumentType.NATIONAL_ID;
-            case DRIVERS_LICENSE -> IdentityDocumentType.DRIVERS_LICENSE;
-            case RESIDENCE_PERMIT -> IdentityDocumentType.RESIDENCE_PERMIT;
-            case BIRTH_CERTIFICATE -> IdentityDocumentType.BIRTH_CERTIFICATE;
-            case OTHER -> IdentityDocumentType.OTHER;
-            case NOT_GIVEN -> IdentityDocumentType.NOT_GIVEN;
-        };
-    }
-
     private static IdentityDocumentType toDomainIdentityDocumentType(IdentityDocumentTypeDTO dto) {
         if (dto == null) return null;
         return switch (dto) {
@@ -159,16 +145,5 @@ public class UserMapper {
         };
     }
 
-    private static IdentityDocumentTypeEntity toEntityIdentityDocumentType(IdentityDocumentType type) {
-        if (type == null) return null;
-        return switch (type) {
-            case PASSPORT -> IdentityDocumentTypeEntity.PASSPORT;
-            case NATIONAL_ID -> IdentityDocumentTypeEntity.NATIONAL_ID;
-            case DRIVERS_LICENSE -> IdentityDocumentTypeEntity.DRIVERS_LICENSE;
-            case RESIDENCE_PERMIT -> IdentityDocumentTypeEntity.RESIDENCE_PERMIT;
-            case BIRTH_CERTIFICATE -> IdentityDocumentTypeEntity.BIRTH_CERTIFICATE;
-            case OTHER -> IdentityDocumentTypeEntity.OTHER;
-            case NOT_GIVEN -> IdentityDocumentTypeEntity.NOT_GIVEN;
-        };
-    }
+
 }

@@ -1,6 +1,5 @@
 package com.footlivetrack.demo.service;
 
-import com.footlivetrack.demo.dto.LeaderboardEntryDTO;
 import com.footlivetrack.demo.repository.interfaces.LeaderboardPersistenceRepository;
 import com.footlivetrack.demo.service.impl.LeaderboardServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
@@ -10,7 +9,7 @@ import java.util.Collections;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-public class LeaderboardServiceImplTest {
+class LeaderboardServiceImplTest {
     private LeaderboardPersistenceRepository leaderboardRepo;
     private SimpMessagingTemplate messagingTemplate;
     private LeaderboardServiceImpl service;

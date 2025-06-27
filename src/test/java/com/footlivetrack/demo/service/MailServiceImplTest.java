@@ -9,7 +9,7 @@ import jakarta.mail.internet.MimeMessage;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-public class MailServiceImplTest {
+class MailServiceImplTest {
     private MailServiceImpl service;
     private JavaMailSender mailSender;
 

@@ -8,6 +8,10 @@ import org.springframework.stereotype.Component;
 @Component
 public class LeaderboardEntityMapper {
 
+    private LeaderboardEntityMapper() {
+        throw new IllegalStateException("Utility class");
+    }
+
     public static LeaderboardEntry toDomain(LeaderboardEntryEntity entity) {
         if (entity == null) {
             return null;

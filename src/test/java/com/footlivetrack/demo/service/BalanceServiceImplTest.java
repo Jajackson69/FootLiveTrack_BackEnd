@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import java.util.Optional;
 
-public class BalanceServiceImplTest {
+class BalanceServiceImplTest {
     private UserPersistenceRepository userRepo;
     private PaymentMethodService paymentMethodService;
     private BalanceServiceImpl service;

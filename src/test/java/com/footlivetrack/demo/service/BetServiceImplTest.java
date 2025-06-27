@@ -1,6 +1,5 @@
 package com.footlivetrack.demo.service;
 
-import com.footlivetrack.demo.domain.Bet;
 import com.footlivetrack.demo.domain.User;
 import com.footlivetrack.demo.dto.PlaceBetRequest;
 import com.footlivetrack.demo.dto.BetTypeDTO;
@@ -11,13 +10,12 @@ import com.footlivetrack.demo.entity.MatchEntity;
 import com.footlivetrack.demo.service.impl.BetServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-public class BetServiceImplTest {
+class BetServiceImplTest {
     private BetPersistenceRepository betRepo;
     private UserPersistenceRepository userRepo;
     private MatchRepository matchRepo;

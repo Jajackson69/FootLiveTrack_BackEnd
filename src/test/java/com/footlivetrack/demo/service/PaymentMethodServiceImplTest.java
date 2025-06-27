@@ -2,13 +2,11 @@ package com.footlivetrack.demo.service;
 
 import com.footlivetrack.demo.domain.PaymentMethod;
 import com.footlivetrack.demo.exception.ResourceNotFoundException;
-import com.footlivetrack.demo.entity.UserEntity;
 import com.footlivetrack.demo.repository.interfaces.PaymentMethodPersistenceRepository;
 import com.footlivetrack.demo.repository.interfaces.UserRepository;
 import com.footlivetrack.demo.service.impl.PaymentMethodServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;

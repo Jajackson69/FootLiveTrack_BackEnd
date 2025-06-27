@@ -11,7 +11,7 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-public class MatchServiceImplTest {
+class MatchServiceImplTest {
     private MatchPersistenceRepository matchRepo;
     private SimpMessagingTemplate messaging;
     private BetService betService;

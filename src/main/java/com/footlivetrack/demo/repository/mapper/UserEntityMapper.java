@@ -9,6 +9,10 @@ import com.footlivetrack.demo.entity.IdentityDocumentTypeEntity;
 
 public class UserEntityMapper {
 
+    private UserEntityMapper() {
+        throw new IllegalStateException("Utility class");
+    }
+
     // Convert User to UserEntity
     public static UserEntity toEntity(User user) {
         // Get firstName and lastName from the names list for backward compatibility

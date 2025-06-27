@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import java.util.Optional;
 
-public class AuthenticationServiceImplTest {
+class AuthenticationServiceImplTest {
     private UserPersistenceRepository userRepo;
     private BCryptPasswordEncoder passwordEncoder;
     private JwtUtil jwtUtil;

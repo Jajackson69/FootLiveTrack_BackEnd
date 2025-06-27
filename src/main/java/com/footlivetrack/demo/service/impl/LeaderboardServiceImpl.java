@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -30,7 +29,7 @@ public class LeaderboardServiceImpl implements LeaderboardService {
         List<LeaderboardEntry> entries = leaderboardRepository.findTopWinners(limit);
         return entries.stream()
                 .map(LeaderboardMapper::toDto)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Scheduled(fixedRate = 5000) // Update every 5 seconds
