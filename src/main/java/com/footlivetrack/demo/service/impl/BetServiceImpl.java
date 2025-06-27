@@ -216,12 +216,12 @@ public class BetServiceImpl implements BetService {
     }
 
     private boolean isTotalGoalsBetWon(Bet bet, int homeScore, int awayScore) {
-        double total = homeScore + awayScore;
+        double total = (double) homeScore + awayScore;
         return isOverUnderBetWon(bet.getOverUnderSelection(), total, bet.getTotalGoalsValue());
     }
 
     private boolean isTotalGoalsTeamBetWon(Bet bet, int homeScore, int awayScore) {
-        int teamScore = HOME.equalsIgnoreCase(bet.getTeam()) ? homeScore : awayScore;
+        double teamScore = HOME.equalsIgnoreCase(bet.getTeam()) ? (double) homeScore : (double) awayScore;
         return isOverUnderBetWon(bet.getOverUnderSelection(), teamScore, bet.getTotalGoalsValue());
     }
 

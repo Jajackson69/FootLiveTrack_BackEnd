@@ -69,51 +69,90 @@ public class MatchServiceImpl implements MatchService {
     public void updateMatchStatuses() {
         List<Match> allMatches = matchPersistenceRepository.findAll();
         LocalDateTime now = LocalDateTime.now();
+
         for (Match match : allMatches) {
-            boolean changed = false;
-            Match.Status status = match.getStatus();
-            int minute = match.getCurrentMinute();
-            // 1. Start match if time has come and it's UPCOMING
-            if (status == Match.Status.UPCOMING && now.isAfter(match.getMatchTime())) {
-                match = match.toBuilder().status(Match.Status.LIVE).live(true).currentMinute(1).build();
-                changed = true;
+            updateMatchStatus(match, now);
+        }
+    }
+
+    private void updateMatchStatus(Match match, LocalDateTime now) {
+        Match updatedMatch = processMatchStatus(match, now);
+        if (updatedMatch != null) {
+            Match saved = matchPersistenceRepository.save(updatedMatch);
+            notifyAndSettleBetsIfNeeded(saved);
+        }
+    }
+
+    private Match processMatchStatus(Match match, LocalDateTime now) {
+        Match updatedMatch = handleUpcomingMatch(match, now);
+        if (updatedMatch != null) return updatedMatch;
+
+        updatedMatch = handleLiveMatch(match, now);
+        if (updatedMatch != null) return updatedMatch;
+
+        return handleHalftimeMatch(match, now);
+    }
+
+    private Match handleUpcomingMatch(Match match, LocalDateTime now) {
+        if (match.getStatus() == Match.Status.UPCOMING && now.isAfter(match.getMatchTime())) {
+            return match.toBuilder()
+                    .status(Match.Status.LIVE)
+                    .live(true)
+                    .currentMinute(1)
+                    .build();
+        }
+        return null;
+    }
+
+    private Match handleLiveMatch(Match match, LocalDateTime now) {
+        if (match.getStatus() != Match.Status.LIVE) {
+            return null;
+        }
+
+        int minute = match.getCurrentMinute() + 1;
+
+        if (minute == 46) {
+            return match.toBuilder()
+                    .status(Match.Status.HALFTIME)
+                    .live(true)
+                    .currentMinute(45)
+                    .build();
+        }
+
+        if ((minute <= 45 || (minute > 55 && minute <= 90))) {
+            return match.toBuilder().currentMinute(minute).build();
+        }
+
+        if (minute >= 90) {
+            return match.toBuilder()
+                    .status(Match.Status.FINISHED)
+                    .live(false)
+                    .currentMinute(90)
+                    .build();
+        }
+
+        return null;
+    }
+
+    private Match handleHalftimeMatch(Match match, LocalDateTime now) {
+        if (match.getStatus() == Match.Status.HALFTIME) {
+            LocalDateTime halftimeStart = match.getMatchTime().plusMinutes(45);
+            if (now.isAfter(halftimeStart.plusMinutes(10))) {
+                return match.toBuilder()
+                        .status(Match.Status.LIVE)
+                        .live(true)
+                        .currentMinute(46)
+                        .build();
             }
-            // 2. If LIVE, increment minute
-            else if (status == Match.Status.LIVE) {
-                minute++;
-                // 2a. Halftime at 45
-                if (minute == 46) {
-                    match = match.toBuilder().status(Match.Status.HALFTIME).live(true).currentMinute(45).build();
-                    changed = true;
-                }
-                else if (minute <= 45 || (minute > 55 && minute <= 90)) {
-                    match = match.toBuilder().currentMinute(minute).build();
-                    changed = true;
-                }
-                // 2b. Fulltime at 90
-                if (minute == 90) {
-                    match = match.toBuilder().status(Match.Status.FINISHED).live(false).currentMinute(90).build();
-                    changed = true;
-                }
-            }
-            // 3. If HALFTIME, after 10 minutes, resume to LIVE
-            else if (status == Match.Status.HALFTIME) {
-                // Halftime is always at minute 45, so check if 10 minutes have passed since halftime started
-                LocalDateTime halftimeStart = match.getMatchTime().plusMinutes(45);
-                if (now.isAfter(halftimeStart.plusMinutes(10))) {
-                    match = match.toBuilder().status(Match.Status.LIVE).live(true).currentMinute(46).build();
-                    changed = true;
-                }
-            }
-            // 4. If FINISHED, do nothing
-            if (changed) {
-                Match saved = matchPersistenceRepository.save(match);
-                messaging.convertAndSend("/topic/matches", saved);
-                // If match is now finished, settle bets
-                if (saved.getStatus() == Match.Status.FINISHED && saved.getId() != null) {
-                    betService.settleBetsForMatch(saved.getId());
-                }
-            }
+        }
+        return null;
+    }
+
+    private void notifyAndSettleBetsIfNeeded(Match savedMatch) {
+        messaging.convertAndSend("/topic/matches", savedMatch);
+
+        if (savedMatch.getStatus() == Match.Status.FINISHED && savedMatch.getId() != null) {
+            betService.settleBetsForMatch(savedMatch.getId());
         }
     }
 }
