@@ -10,7 +10,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
+import org.junit.jupiter.api.function.Executable;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -57,16 +57,22 @@ class PaymentMethodServiceImplTest {
         
         when(userRepo.existsById(USER_ID)).thenReturn(false);
         
-        // Act & Assert
-        assertThrows(ResourceNotFoundException.class, () -> service.save(paymentMethod));
+        // Act
+        Executable action = () -> service.save(paymentMethod);
+        
+        // Assert
+        assertThrows(ResourceNotFoundException.class, action);
         verify(userRepo).existsById(USER_ID);
         verify(paymentRepo, never()).save(any());
     }
     
     @Test
     void save_WhenPaymentMethodIsNull_ShouldThrowException() {
-        // Act & Assert
-        assertThrows(IllegalArgumentException.class, () -> service.save(null));
+        // Act
+        Executable action = () -> service.save(null);
+        
+        // Assert
+        assertThrows(IllegalArgumentException.class, action);
         verifyNoInteractions(paymentRepo);
     }
     
@@ -76,8 +82,11 @@ class PaymentMethodServiceImplTest {
         PaymentMethod paymentMethod = new PaymentMethod();
         paymentMethod.setUserId(null);
         
-        // Act & Assert
-        assertThrows(IllegalArgumentException.class, () -> service.save(paymentMethod));
+        // Act
+        Executable action = () -> service.save(paymentMethod);
+        
+        // Assert
+        assertThrows(IllegalArgumentException.class, action);
         verifyNoInteractions(paymentRepo);
     }
 
@@ -102,8 +111,11 @@ class PaymentMethodServiceImplTest {
         // Arrange
         when(userRepo.existsById(USER_ID)).thenReturn(false);
 
-        // Act & Assert
-        assertThrows(ResourceNotFoundException.class, () -> service.findByUserId(USER_ID));
+        // Act
+        Executable action = () -> service.findByUserId(USER_ID);
+        
+        // Assert
+        assertThrows(ResourceNotFoundException.class, action);
         verify(userRepo).existsById(USER_ID);
         verify(paymentRepo, never()).findByUserId(anyLong());
     }
@@ -166,9 +178,11 @@ class PaymentMethodServiceImplTest {
         // Arrange
         when(paymentRepo.findById(PAYMENT_METHOD_ID)).thenReturn(Optional.empty());
         
-        // Act & Assert
-        assertThrows(ResourceNotFoundException.class, 
-            () -> service.update(PAYMENT_METHOD_ID, new PaymentMethod()));
+        // Act
+        Executable action = () -> service.update(PAYMENT_METHOD_ID, new PaymentMethod());
+        
+        // Assert
+        assertThrows(ResourceNotFoundException.class, action);
         verify(paymentRepo, never()).update(any());
     }
     
@@ -190,9 +204,11 @@ class PaymentMethodServiceImplTest {
         // Arrange
         when(paymentRepo.findById(PAYMENT_METHOD_ID)).thenReturn(Optional.empty());
         
-        // Act & Assert
-        assertThrows(ResourceNotFoundException.class, 
-            () -> service.deleteById(PAYMENT_METHOD_ID));
+        // Act
+        Executable action = () -> service.deleteById(PAYMENT_METHOD_ID);
+        
+        // Assert
+        assertThrows(ResourceNotFoundException.class, action);
         verify(paymentRepo, never()).deleteById(anyLong());
     }
     

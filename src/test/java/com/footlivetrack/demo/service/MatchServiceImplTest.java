@@ -6,7 +6,6 @@ import com.footlivetrack.demo.service.impl.MatchServiceImpl;
 import com.footlivetrack.demo.service.interfaces.BetService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;

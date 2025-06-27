@@ -10,7 +10,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.web.client.RestTemplate;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-public class E2EIntegrationTests {
+class E2EIntegrationTests {
 
     @DynamicPropertySource
     static void registerDbProperties(DynamicPropertyRegistry registry) {
@@ -26,7 +26,6 @@ public class E2EIntegrationTests {
     private int port;
 
     private RestTemplate rest;
-    private String baseUrl;
 
     @Autowired
     private UserRepository userRepository;
@@ -34,7 +33,6 @@ public class E2EIntegrationTests {
     @BeforeEach
     void setUp() {
         rest = new RestTemplate();
-        baseUrl = "http://localhost:" + port;
         userRepository.deleteAll();
     }
 
