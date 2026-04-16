@@ -20,7 +20,7 @@ import java.util.UUID;
 @Service
 public class FileServiceImpl implements FileService {
 
-    @Value("${file.upload-dir:uploads}")
+    @Value("${FILE_UPLOAD_DIR:uploads}")
     private String uploadDir;
 
     @Override

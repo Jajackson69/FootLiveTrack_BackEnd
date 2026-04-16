@@ -112,6 +112,27 @@ public class MatchController {
         }
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/{id}")
+    public ResponseEntity<?> partialUpdate(
+            @PathVariable Long id,
+            @RequestBody MatchRequestDTO dto) {
+        try {
+            Match updatedMatch = updateMatch(id, dto);
+            return ResponseEntity.ok(MatchMapper.toResponseDTO(updatedMatch));
+        } catch (ValidationException ex) {
+            return ResponseEntity.badRequest()
+                .body(new ErrorResponse(HttpStatus.BAD_REQUEST.value(), ex.getMessage()));
+        } catch (ResourceNotFoundException ex) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(HttpStatus.NOT_FOUND.value(), ex.getMessage()));
+        } catch (Exception ex) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new ErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR.value(), 
+                    "Failed to update match: " + ex.getMessage()));
+        }
+    }
+
     private Match updateMatch(Long id, MatchRequestDTO dto) {
         Match existingMatch = service.getMatchById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Match", "id", id));
@@ -139,6 +160,8 @@ public class MatchController {
             .oddsAway(getUpdatedOdds(dto.getOddsAway(), existingMatch.getOddsAway()))
             .status(getUpdatedStatus(dto.getStatus(), existingMatch.getStatus()))
             .currentMinute(getUpdatedCurrentMinute(dto.getCurrentMinute(), existingMatch.getCurrentMinute()))
+            .homeScore(getUpdatedScore(dto.getHomeScore(), existingMatch.getHomeScore()))
+            .awayScore(getUpdatedScore(dto.getAwayScore(), existingMatch.getAwayScore()))
             .totalGoalsOddsJson(getUpdatedValue(dto.getTotalGoalsOddsJson(), existingMatch.getTotalGoalsOddsJson()))
             .totalGoalsPerTeamOddsJson(getUpdatedValue(dto.getTotalGoalsPerTeamOddsJson(), existingMatch.getTotalGoalsPerTeamOddsJson()))
             .build();
@@ -158,6 +181,10 @@ public class MatchController {
     
     private int getUpdatedCurrentMinute(int newMinute, int existingMinute) {
         return newMinute != 0 ? newMinute : existingMinute;
+    }
+    
+    private int getUpdatedScore(Integer newScore, int existingScore) {
+        return newScore != null ? newScore : existingScore;
     }
 
     @PreAuthorize("hasRole('ADMIN')")

@@ -3,9 +3,7 @@ package com.footlivetrack.demo.repository.mapper;
 
 import com.footlivetrack.demo.domain.LeaderboardEntry;
 import com.footlivetrack.demo.entity.LeaderboardEntryEntity;
-import org.springframework.stereotype.Component;
 
-@Component
 public class LeaderboardEntityMapper {
 
     private LeaderboardEntityMapper() {

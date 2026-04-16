@@ -84,21 +84,48 @@ public class MatchServiceImpl implements MatchService {
     }
 
     private Match processMatchStatus(Match match, LocalDateTime now) {
-        Match updatedMatch = handleUpcomingMatch(match, now);
+        Match updatedMatch = handleStaleLiveMatch(match, now);
+        if (updatedMatch != null) return updatedMatch;
+
+        updatedMatch = handleUpcomingMatch(match, now);
+        if (updatedMatch != null) return updatedMatch;
+
+        updatedMatch = handleHalftimeMatch(match, now);
         if (updatedMatch != null) return updatedMatch;
 
         updatedMatch = handleLiveMatch(match);
         if (updatedMatch != null) return updatedMatch;
 
-        return handleHalftimeMatch(match, now);
+        return null;
+    }
+
+    private Match handleStaleLiveMatch(Match match, LocalDateTime now) {
+        if (match.getStatus() == Match.Status.LIVE) {
+            if (now.isAfter(match.getMatchTime().plusHours(2).plusMinutes(30))) {
+                return match.toBuilder()
+                        .status(Match.Status.FINISHED)
+                        .live(false)
+                        .currentMinute(90)
+                        .build();
+            }
+        }
+        return null;
     }
 
     private Match handleUpcomingMatch(Match match, LocalDateTime now) {
         if (match.getStatus() == Match.Status.UPCOMING && now.isAfter(match.getMatchTime())) {
+            if (now.isAfter(match.getMatchTime().plusHours(2).plusMinutes(30))) {
+                return match.toBuilder()
+                        .status(Match.Status.FINISHED)
+                        .live(false)
+                        .currentMinute(90)
+                        .build();
+            }
+            long minutesElapsed = java.time.Duration.between(match.getMatchTime(), now).toMinutes() + 1;
             return match.toBuilder()
                     .status(Match.Status.LIVE)
                     .live(true)
-                    .currentMinute(1)
+                    .currentMinute((int) Math.min(minutesElapsed, 90))
                     .build();
         }
         return null;
@@ -119,7 +146,7 @@ public class MatchServiceImpl implements MatchService {
                     .build();
         }
 
-        if ((minute <= 45 || (minute > 55 && minute <= 90))) {
+        if (minute <= 45 || (minute > 45 && minute <= 90)) {
             return match.toBuilder().currentMinute(minute).build();
         }
 

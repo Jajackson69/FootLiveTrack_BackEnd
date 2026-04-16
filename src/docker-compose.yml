@@ -1,16 +1,43 @@
-version: '3'
 services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: footlivetrack-postgres
+    environment:
+      POSTGRES_DB: footlivetrack
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 'Jackson#123'
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - app-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d footlivetrack"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   backend:
     build:
-      context: ./backend
+      context: ..
     ports:
       - "8080:8080"
+    env_file:
+      - ../.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - uploads_data:/app/uploads
     networks:
       - app-network
 
   frontend:
     build:
-      context: ./frontend
+      context: ../../../FLT_Frontend_Working/footlivetrack_frontend
     ports:
       - "80:80"
     networks:
@@ -20,14 +47,21 @@ services:
     image: cypress/included:13.6.6
     depends_on:
       - frontend
+      - backend
     networks:
       - app-network
     working_dir: /e2e
     volumes:
-      - ./frontend:/e2e
+      - ../../../FLT_Frontend_Working/footlivetrack_frontend:/e2e
     environment:
       - CYPRESS_baseUrl=http://frontend
     command: ["npx", "cypress", "run"]
+
+volumes:
+  postgres_data:
+    driver: local
+  uploads_data:
+    driver: local
 
 networks:
   app-network:
